@@ -1,12 +1,32 @@
 # Inventário de cenários — ServeRest Playwright
 
-**Referência dos cenários:** 26/11/2026.
+**Referência dos cenários:** 28/11/2026.
 
 **Escopo:** estrutura local e cenários automatizados disponíveis no projeto.
 
 ## Resumo
 
-O projeto automatiza a interface do ServeRest usando Playwright e TypeScript. Há **82 testes Playwright**: 81 E2E organizados em oito arquivos e um teste de limpeza de fixture, configurados para Chromium. Há também testes de scripts executados separadamente.
+O projeto automatiza a interface do ServeRest usando Playwright e TypeScript. A descoberta em 28/11/2026 identificou **82 testes Playwright**: 81 E2E organizados em oito arquivos e um teste de limpeza de fixture, configurados para Chromium. Há ainda **3 testes de scripts** executados separadamente: **85 testes automatizados ao todo**.
+
+## Relação dos testes com as partes do sistema
+
+Cada teste E2E é contado uma única vez pela parte que valida principalmente. Fluxos podem passar por outras telas, como login e home, sem serem contados novamente.
+
+| Parte do sistema | Testes E2E | Relação com a funcionalidade |
+|---|---:|---|
+| Login | 15 | 13 de autenticação e validação da tela; 2 de acessibilidade no login. |
+| Cadastro público de usuários | 20 | 17 de cadastro e validação; 3 de acessibilidade nessa tela. |
+| Cadastro administrativo de usuários | 17 | Cadastro, validação e conferência dos dados e perfil na lista de usuários. |
+| Acesso administrativo de usuários | 3 | Proteção do cadastro e da lista para visitantes sem sessão ou usuários comuns. |
+| Cadastro e acesso a produtos | 22 | Formulário, validações, listagem após cadastro, imagem, teclado e proteção de acesso. |
+| Home | 4 | 2 de acesso após login e 2 de acessibilidade na home. |
+| **Total E2E** | **81** | Interface do ServeRest. |
+
+O teste de navegação por teclado do formulário de produto está incluído nos 22 testes de produtos. Os testes de listagem de usuários e produtos fazem parte dos fluxos de cadastro; não são suítes independentes de listagem.
+
+Além dos testes E2E, há **1 teste da fixture** de limpeza de usuário, executado pelo Playwright, e **3 testes de scripts** para os relatórios e o inventário, executados pelo Node.js. Eles validam a automação, não uma tela do sistema. Não há testes independentes de API, compra ou carrinho.
+
+## Distribuição por arquivo e tipo
 
 | Área | Arquivo | Testes |
 |---|---|---:|
@@ -20,7 +40,7 @@ O projeto automatiza a interface do ServeRest usando Playwright e TypeScript. H�
 | Limpeza da fixture de usuário | [user-cleanup.spec.ts](../tests/fixtures/user-cleanup.spec.ts) | 1 |
 | **Total** | | **82** |
 
-**Implementado não significa aprovado.** Na execução completa de **26/11/2026 às 17h37 (UTC−3)**, 74 testes passaram e 8 apresentaram falhas esperadas: quatro de acessibilidade e quatro de cadastro e autorização. O Playwright considerou a execução bem-sucedida, mas as falhas esperadas não significam que os defeitos foram corrigidos.
+**Implementado não significa aprovado.** A listagem de 28/11/2026 não executou os testes. Na execução completa anterior, de **26/11/2026 às 17h37 (UTC−3)**, 74 testes passaram e 8 apresentaram falhas esperadas: quatro de acessibilidade e quatro de cadastro e autorização. O Playwright considerou a execução bem-sucedida, mas as falhas esperadas não significam que os defeitos foram corrigidos.
 
 | Área | Passaram | Falhas esperadas |
 |---|---:|---:|

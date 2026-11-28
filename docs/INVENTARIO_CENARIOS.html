@@ -42,11 +42,62 @@
 <body>
   <header><div class="wrap"><h1>Inventário de cenários</h1><p>ServeRest Playwright · <a href="INVENTARIO_CENARIOS.md">Fonte em Markdown</a></p></div></header>
   <main class="wrap layout">
-    <nav class="panel" aria-label="Navegação do inventário"><strong>Navegação</strong><a href="#section-1">Resumo</a><a href="#section-2">Organização do projeto</a><a href="#section-3">Cenários implementados</a><a href="#section-4">Configuração, execução e CI</a><a href="#section-5">Limitações e próximos pontos de atenção</a></nav>
-    <article><div class="intro"><p><strong>Referência dos cenários:</strong> 26/11/2026.</p>
+    <nav class="panel" aria-label="Navegação do inventário"><strong>Navegação</strong><a href="#section-1">Resumo</a><a href="#section-2">Relação dos testes com as partes do sistema</a><a href="#section-3">Distribuição por arquivo e tipo</a><a href="#section-4">Organização do projeto</a><a href="#section-5">Cenários implementados</a><a href="#section-6">Configuração, execução e CI</a><a href="#section-7">Limitações e próximos pontos de atenção</a></nav>
+    <article><div class="intro"><p><strong>Referência dos cenários:</strong> 28/11/2026.</p>
 <p><strong>Escopo:</strong> estrutura local e cenários automatizados disponíveis no projeto.</p>
-</div><section id="section-1"><h2>Resumo</h2><p>O projeto automatiza a interface do ServeRest usando Playwright e TypeScript. Há <strong>82 testes Playwright</strong>: 81 E2E organizados em oito arquivos e um teste de limpeza de fixture, configurados para Chromium. Há também testes de scripts executados separadamente.</p>
+</div><section id="section-1"><h2>Resumo</h2><p>O projeto automatiza a interface do ServeRest usando Playwright e TypeScript. A descoberta em 28/11/2026 identificou <strong>82 testes Playwright</strong>: 81 E2E organizados em oito arquivos e um teste de limpeza de fixture, configurados para Chromium. Há ainda <strong>3 testes de scripts</strong> executados separadamente: <strong>85 testes automatizados ao todo</strong>.</p>
+</section>
+<section id="section-2"><h2>Relação dos testes com as partes do sistema</h2><p>Cada teste E2E é contado uma única vez pela parte que valida principalmente. Fluxos podem passar por outras telas, como login e home, sem serem contados novamente.</p>
 <div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Parte do sistema</th>
+<th style="text-align:right">Testes E2E</th>
+<th>Relação com a funcionalidade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Login</td>
+<td style="text-align:right">15</td>
+<td>13 de autenticação e validação da tela; 2 de acessibilidade no login.</td>
+</tr>
+<tr>
+<td>Cadastro público de usuários</td>
+<td style="text-align:right">20</td>
+<td>17 de cadastro e validação; 3 de acessibilidade nessa tela.</td>
+</tr>
+<tr>
+<td>Cadastro administrativo de usuários</td>
+<td style="text-align:right">17</td>
+<td>Cadastro, validação e conferência dos dados e perfil na lista de usuários.</td>
+</tr>
+<tr>
+<td>Acesso administrativo de usuários</td>
+<td style="text-align:right">3</td>
+<td>Proteção do cadastro e da lista para visitantes sem sessão ou usuários comuns.</td>
+</tr>
+<tr>
+<td>Cadastro e acesso a produtos</td>
+<td style="text-align:right">22</td>
+<td>Formulário, validações, listagem após cadastro, imagem, teclado e proteção de acesso.</td>
+</tr>
+<tr>
+<td>Home</td>
+<td style="text-align:right">4</td>
+<td>2 de acesso após login e 2 de acessibilidade na home.</td>
+</tr>
+<tr>
+<td><strong>Total E2E</strong></td>
+<td style="text-align:right"><strong>81</strong></td>
+<td>Interface do ServeRest.</td>
+</tr>
+</tbody>
+</table></div>
+<p>O teste de navegação por teclado do formulário de produto está incluído nos 22 testes de produtos. Os testes de listagem de usuários e produtos fazem parte dos fluxos de cadastro; não são suítes independentes de listagem.</p>
+<p>Além dos testes E2E, há <strong>1 teste da fixture</strong> de limpeza de usuário, executado pelo Playwright, e <strong>3 testes de scripts</strong> para os relatórios e o inventário, executados pelo Node.js. Eles validam a automação, não uma tela do sistema. Não há testes independentes de API, compra ou carrinho.</p>
+</section>
+<section id="section-3"><h2>Distribuição por arquivo e tipo</h2><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Área</th>
@@ -102,7 +153,7 @@
 </tr>
 </tbody>
 </table></div>
-<p><strong>Implementado não significa aprovado.</strong> Na execução completa de <strong>26/11/2026 às 17h37 (UTC−3)</strong>, 74 testes passaram e 8 apresentaram falhas esperadas: quatro de acessibilidade e quatro de cadastro e autorização. O Playwright considerou a execução bem-sucedida, mas as falhas esperadas não significam que os defeitos foram corrigidos.</p>
+<p><strong>Implementado não significa aprovado.</strong> A listagem de 28/11/2026 não executou os testes. Na execução completa anterior, de <strong>26/11/2026 às 17h37 (UTC−3)</strong>, 74 testes passaram e 8 apresentaram falhas esperadas: quatro de acessibilidade e quatro de cadastro e autorização. O Playwright considerou a execução bem-sucedida, mas as falhas esperadas não significam que os defeitos foram corrigidos.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -160,7 +211,7 @@
 </tbody>
 </table></div>
 </section>
-<section id="section-2"><h2>Organização do projeto</h2><div class="table-wrap"><table>
+<section id="section-4"><h2>Organização do projeto</h2><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Local</th>
@@ -229,7 +280,7 @@
 <h3>Dados e reset noturno</h3>
 <p>O ambiente ServeRest é externo e <strong>apaga os dados à noite, inclusive usuários</strong>. Os testes usam dados gerados para cada execução; não devem depender de contas ou produtos de dias anteriores. A fixture tenta excluir somente o usuário criado por ela, usando o ID retornado pela API, e fecha o contexto mesmo se a exclusão falhar. Usuários criados pela interface e produtos não são excluídos pela fixture e podem permanecer até o reset. Uma interrupção abrupta também pode impedir a limpeza.</p>
 </section>
-<section id="section-3"><h2>Cenários implementados</h2><details><summary>1. Login — 13 testes</summary><div class="detail-body"><p>Fonte: <a href="../tests/e2e/login.spec.ts">login.spec.ts</a>.</p>
+<section id="section-5"><h2>Cenários implementados</h2><details><summary>1. Login — 13 testes</summary><div class="detail-body"><p>Fonte: <a href="../tests/e2e/login.spec.ts">login.spec.ts</a>.</p>
 <ol>
 <li>Login de usuário normal e navegação para a home.</li>
 <li>Login de administrador e navegação para a home.</li>
@@ -396,7 +447,7 @@
 </ol>
 <p>Esses testes usam o runner nativo do Node.js. <strong>Não fazem parte dos 82 testes Playwright</strong> nem são executados por <code>npm test</code>; são executados separadamente na CI por <code>npm run test:scripts</code>.</p>
 </div></details></section>
-<section id="section-4"><h2>Configuração, execução e CI</h2><ul>
+<section id="section-6"><h2>Configuração, execução e CI</h2><ul>
 <li><strong>Navegador:</strong> Chromium, em um único projeto do Playwright.</li>
 <li><strong>Concorrência:</strong> um worker local e na CI.</li>
 <li><strong>Timeouts:</strong> 30 segundos por teste, 5 segundos por asserção, 10 segundos por ação e 15 segundos para navegação.</li>
@@ -460,7 +511,7 @@
 </table></div>
 <p>A pasta <a href="../tests/api">tests/api</a> não contém cenários executáveis. Os clientes de API são usados como suporte aos testes E2E.</p>
 </section>
-<section id="section-5"><h2>Limitações e próximos pontos de atenção</h2><ul>
+<section id="section-7"><h2>Limitações e próximos pontos de atenção</h2><ul>
 <li>A suíte depende do ambiente público compartilhado; indisponibilidade, concorrência de outras execuções e o reset noturno podem afetar os resultados.</li>
 <li>O acesso de usuário normal às três rotas administrativas e a correção de formulário de produto falharam em 24/11/2026; os quatro cenários estão marcados como falhas esperadas, sem corrigir a aplicação.</li>
 <li>Uma falha diferente ocorrida depois de uma marcação <code>test.fail()</code> também pode ser classificada como esperada; examine as evidências do relatório.</li>
