@@ -208,7 +208,9 @@ Esses artefatos ajudam a entender o que falhou antes de alterar o código dos te
 
 ## CI e qualidade
 
-O workflow em `.github/workflows/playwright.yml` faz a verificação do ambiente, instala dependências, roda o audit, executa os testes e publica os relatórios como artefatos.
+O workflow em `.github/workflows/playwright.yml` executa qualidade, auditoria de dependências e health check em jobs separados. O job `test` exige o sucesso dos três, executa o Playwright com um worker e publica os relatórios por sete dias.
+
+As evidências podem conter dados exibidos pela aplicação, inclusive dados de outros usuários no ambiente compartilhado. Restrinja o acesso aos artefatos conforme a política do repositório e não use credenciais reais nos testes. Falhas esperadas aparecem separadamente no resumo e não representam defeitos corrigidos.
 
 ## Dicas de solução de problemas
 

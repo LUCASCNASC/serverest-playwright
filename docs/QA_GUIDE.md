@@ -230,6 +230,13 @@ O projeto gera:
 - screenshots e traces em `test-results/`
 
 O resumo do GitHub Actions distingue falhas esperadas dos testes aprovados e das falhas inesperadas.
+Os artefatos da CI são mantidos por sete dias. Screenshots, traces e relatórios podem conter dados visíveis na aplicação compartilhada, inclusive dados de outros usuários; revise o acesso aos artefatos do repositório e nunca use credenciais reais nos testes.
+
+Na CI, os jobs de qualidade, auditoria de dependências e health check executam independentemente. O job `test` falha explicitamente se algum pré-requisito falhar ou for ignorado; após os três terem sucesso, ele executa a suíte e publica as evidências mesmo quando os testes falham. O health check descarta o corpo das respostas para não expor dados nos logs.
+
+As actions JavaScript usam o runtime Node 24 do runner, independentemente do Node 22.20.0 configurado para executar o projeto. O cache automático de pacotes permanece desabilitado.
+
+O Playwright mantém um worker por execução. Execuções de branches ou PRs diferentes ainda podem ocorrer simultaneamente; aumentos de workers ou paralelismo entre execuções devem ser avaliados contra o ambiente externo compartilhado.
 
 Abra o relatório HTML com:
 
