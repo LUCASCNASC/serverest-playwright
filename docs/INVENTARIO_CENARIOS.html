@@ -153,7 +153,7 @@
 </tr>
 </tbody>
 </table></div>
-<p><strong>Implementado não significa aprovado.</strong> A listagem de 28/11/2026 não executou os testes. Na execução completa anterior, de <strong>26/11/2026 às 17h37 (UTC−3)</strong>, 74 testes passaram e 8 apresentaram falhas esperadas: quatro de acessibilidade e quatro de cadastro e autorização. O Playwright considerou a execução bem-sucedida, mas as falhas esperadas não significam que os defeitos foram corrigidos.</p>
+<p><strong>Implementado não significa aprovado.</strong> Na execução local com configuração de CI, iniciada em <strong>28/11/2026 às 12h47 (UTC−3)</strong>, 74 testes passaram e 8 apresentaram falhas esperadas: quatro de acessibilidade e quatro de cadastro e autorização. O Playwright considerou a execução bem-sucedida, mas as falhas esperadas não significam que os defeitos foram corrigidos.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -453,7 +453,9 @@
 <li><strong>Timeouts:</strong> 30 segundos por teste, 5 segundos por asserção, 10 segundos por ação e 15 segundos para navegação.</li>
 <li><strong>CI:</strong> uma nova tentativa em caso de falha; um teste que passa apenas após retry é tratado como flaky e faz a execução falhar.</li>
 <li><strong>Evidências:</strong> saída em lista, HTML, JUnit e JSON; screenshot em falhas e trace na primeira tentativa repetida.</li>
-<li><strong>Pipeline:</strong> Node 22.20.0, health check, instalação de dependências, auditoria, lint, typecheck, teste do resumo, instalação de navegadores, execução dos testes, resumo e publicação de relatórios.</li>
+<li><strong>Pipeline:</strong> jobs independentes de qualidade, auditoria de dependências e health check; o job <code>test</code> exige os três, usa Node 22.20.0, instala Chromium, executa os testes e publica o resumo e as evidências.</li>
+<li><strong>Segurança:</strong> actions fixadas por SHA, checkout sem credenciais persistentes e health check sem imprimir o corpo das respostas. Os artefatos são retidos por sete dias e podem conter dados da aplicação compartilhada; o acesso deve ser restrito conforme a política do repositório.</li>
+<li><strong>Concorrência entre execuções:</strong> um worker limita apenas cada execução; branches e PRs diferentes ainda podem usar o serviço ao mesmo tempo.</li>
 <li><strong>Inventário:</strong> este Markdown é a fonte; <code>npm run inventory</code> atualiza o HTML e <code>npm run inventory:check</code> verifica se ele está sincronizado.</li>
 <li><strong>Resumo da pipeline:</strong> falhas esperadas são contabilizadas separadamente dos testes aprovados e das falhas inesperadas.</li>
 <li><strong>Dependências externas:</strong> a execução requer acesso ao frontend e à API configurados; uma verificação de disponibilidade não garante que todas as operações de cadastro funcionarão.</li>

@@ -40,7 +40,7 @@ Além dos testes E2E, há **1 teste da fixture** de limpeza de usuário, executa
 | Limpeza da fixture de usuário | [user-cleanup.spec.ts](../tests/fixtures/user-cleanup.spec.ts) | 1 |
 | **Total** | | **82** |
 
-**Implementado não significa aprovado.** A listagem de 28/11/2026 não executou os testes. Na execução completa anterior, de **26/11/2026 às 17h37 (UTC−3)**, 74 testes passaram e 8 apresentaram falhas esperadas: quatro de acessibilidade e quatro de cadastro e autorização. O Playwright considerou a execução bem-sucedida, mas as falhas esperadas não significam que os defeitos foram corrigidos.
+**Implementado não significa aprovado.** Na execução local com configuração de CI, iniciada em **28/11/2026 às 12h47 (UTC−3)**, 74 testes passaram e 8 apresentaram falhas esperadas: quatro de acessibilidade e quatro de cadastro e autorização. O Playwright considerou a execução bem-sucedida, mas as falhas esperadas não significam que os defeitos foram corrigidos.
 
 | Área | Passaram | Falhas esperadas |
 |---|---:|---:|
@@ -237,7 +237,9 @@ Esses testes usam o runner nativo do Node.js. **Não fazem parte dos 82 testes P
 - **Timeouts:** 30 segundos por teste, 5 segundos por asserção, 10 segundos por ação e 15 segundos para navegação.
 - **CI:** uma nova tentativa em caso de falha; um teste que passa apenas após retry é tratado como flaky e faz a execução falhar.
 - **Evidências:** saída em lista, HTML, JUnit e JSON; screenshot em falhas e trace na primeira tentativa repetida.
-- **Pipeline:** Node 22.20.0, health check, instalação de dependências, auditoria, lint, typecheck, teste do resumo, instalação de navegadores, execução dos testes, resumo e publicação de relatórios.
+- **Pipeline:** jobs independentes de qualidade, auditoria de dependências e health check; o job `test` exige os três, usa Node 22.20.0, instala Chromium, executa os testes e publica o resumo e as evidências.
+- **Segurança:** actions fixadas por SHA, checkout sem credenciais persistentes e health check sem imprimir o corpo das respostas. Os artefatos são retidos por sete dias e podem conter dados da aplicação compartilhada; o acesso deve ser restrito conforme a política do repositório.
+- **Concorrência entre execuções:** um worker limita apenas cada execução; branches e PRs diferentes ainda podem usar o serviço ao mesmo tempo.
 - **Inventário:** este Markdown é a fonte; `npm run inventory` atualiza o HTML e `npm run inventory:check` verifica se ele está sincronizado.
 - **Resumo da pipeline:** falhas esperadas são contabilizadas separadamente dos testes aprovados e das falhas inesperadas.
 - **Dependências externas:** a execução requer acesso ao frontend e à API configurados; uma verificação de disponibilidade não garante que todas as operações de cadastro funcionarão.
