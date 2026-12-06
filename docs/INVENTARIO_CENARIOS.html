@@ -43,9 +43,9 @@
   <header><div class="wrap"><h1>Inventário de cenários</h1><p>ServeRest Playwright · <a href="INVENTARIO_CENARIOS.md">Fonte em Markdown</a></p></div></header>
   <main class="wrap layout">
     <nav class="panel" aria-label="Navegação do inventário"><strong>Navegação</strong><a href="#section-1">Resumo</a><a href="#section-2">Relação dos testes com as partes do sistema</a><a href="#section-3">Distribuição por arquivo e tipo</a><a href="#section-4">Organização do projeto</a><a href="#section-5">Cenários implementados</a><a href="#section-6">Configuração, execução e CI</a><a href="#section-7">Limitações e próximos pontos de atenção</a></nav>
-    <article><div class="intro"><p><strong>Referência dos cenários:</strong> 28/11/2026.</p>
+    <article><div class="intro"><p><strong>Referência dos cenários:</strong> 03/12/2026.</p>
 <p><strong>Escopo:</strong> estrutura local e cenários automatizados disponíveis no projeto.</p>
-</div><section id="section-1"><h2>Resumo</h2><p>O projeto automatiza a interface do ServeRest usando Playwright e TypeScript. A descoberta em 28/11/2026 identificou <strong>82 testes Playwright</strong>: 81 E2E organizados em oito arquivos e um teste de limpeza de fixture, configurados para Chromium. Há ainda <strong>3 testes de scripts</strong> executados separadamente: <strong>85 testes automatizados ao todo</strong>.</p>
+</div><section id="section-1"><h2>Resumo</h2><p>O projeto automatiza a interface do ServeRest usando Playwright e TypeScript. São <strong>83 testes Playwright</strong>: 81 E2E organizados em oito arquivos e dois testes de limpeza de fixtures, configurados para Chromium. Há ainda <strong>3 testes de scripts</strong> executados separadamente: <strong>86 testes automatizados ao todo</strong>.</p>
 </section>
 <section id="section-2"><h2>Relação dos testes com as partes do sistema</h2><p>Cada teste E2E é contado uma única vez pela parte que valida principalmente. Fluxos podem passar por outras telas, como login e home, sem serem contados novamente.</p>
 <div class="table-wrap"><table>
@@ -95,7 +95,7 @@
 </tbody>
 </table></div>
 <p>O teste de navegação por teclado do formulário de produto está incluído nos 22 testes de produtos. Os testes de listagem de usuários e produtos fazem parte dos fluxos de cadastro; não são suítes independentes de listagem.</p>
-<p>Além dos testes E2E, há <strong>1 teste da fixture</strong> de limpeza de usuário, executado pelo Playwright, e <strong>3 testes de scripts</strong> para os relatórios e o inventário, executados pelo Node.js. Eles validam a automação, não uma tela do sistema. Não há testes independentes de API, compra ou carrinho.</p>
+<p>Além dos testes E2E, há <strong>2 testes de fixtures</strong> de limpeza, executados pelo Playwright, e <strong>3 testes de scripts</strong> para os relatórios e o inventário, executados pelo Node.js. Eles validam a automação, não uma tela do sistema. Não há testes independentes de API, compra ou carrinho.</p>
 </section>
 <section id="section-3"><h2>Distribuição por arquivo e tipo</h2><div class="table-wrap"><table>
 <thead>
@@ -147,13 +147,18 @@
 <td style="text-align:right">1</td>
 </tr>
 <tr>
+<td>Limpeza de cadastros rastreados</td>
+<td><a href="../tests/fixtures/registration-cleanup.spec.ts">registration-cleanup.spec.ts</a></td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
 <td><strong>Total</strong></td>
 <td></td>
-<td style="text-align:right"><strong>82</strong></td>
+<td style="text-align:right"><strong>83</strong></td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Implementado não significa aprovado.</strong> Na execução local com configuração de CI, iniciada em <strong>28/11/2026 às 12h47 (UTC−3)</strong>, 74 testes passaram e 8 apresentaram falhas esperadas: quatro de acessibilidade e quatro de cadastro e autorização. O Playwright considerou a execução bem-sucedida, mas as falhas esperadas não significam que os defeitos foram corrigidos.</p>
+<p><strong>Implementado não significa aprovado.</strong> Na execução local completa com configuração de CI, iniciada em <strong>03/12/2026 às 12h08 (UTC−3)</strong>, 75 testes passaram e 8 apresentaram falhas esperadas; não houve falhas inesperadas nem testes flaky. Falhas esperadas não significam que os defeitos foram corrigidos.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -204,8 +209,13 @@
 <td style="text-align:right">0</td>
 </tr>
 <tr>
+<td>Limpeza de cadastros rastreados</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
 <td><strong>Total</strong></td>
-<td style="text-align:right"><strong>74</strong></td>
+<td style="text-align:right"><strong>75</strong></td>
 <td style="text-align:right"><strong>8</strong></td>
 </tr>
 </tbody>
@@ -229,7 +239,7 @@
 </tr>
 <tr>
 <td><a href="../tests/fixtures">tests/fixtures</a></td>
-<td>Teste de integração que verifica a limpeza do usuário criado pela fixture.</td>
+<td>Testes de integração da limpeza de usuários e produtos rastreados.</td>
 </tr>
 <tr>
 <td><a href="../src/pages">src/pages</a></td>
@@ -278,7 +288,7 @@
 </tbody>
 </table></div>
 <h3>Dados e reset noturno</h3>
-<p>O ambiente ServeRest é externo e <strong>apaga os dados à noite, inclusive usuários</strong>. Os testes usam dados gerados para cada execução; não devem depender de contas ou produtos de dias anteriores. A fixture tenta excluir somente o usuário criado por ela, usando o ID retornado pela API, e fecha o contexto mesmo se a exclusão falhar. Usuários criados pela interface e produtos não são excluídos pela fixture e podem permanecer até o reset. Uma interrupção abrupta também pode impedir a limpeza.</p>
+<p>O ambiente ServeRest é externo e <strong>apaga os dados à noite, inclusive usuários</strong>. Os testes usam dados gerados para cada execução; não devem depender de contas ou produtos de dias anteriores. As fixtures tentam limpar os registros próprios por ID, inclusive os cadastros rastreados pela interface, e fecham seus contextos mesmo em caso de falha. Uma interrupção abrupta ou uma criação concluída depois da consulta de limpeza pode deixar registros até o reset.</p>
 </section>
 <section id="section-5"><h2>Cenários implementados</h2><details><summary>1. Login — 13 testes</summary><div class="detail-body"><p>Fonte: <a href="../tests/e2e/login.spec.ts">login.spec.ts</a>.</p>
 <ol>
@@ -435,9 +445,10 @@
 <li>Acesso por teclado ao controle de login na tela de cadastro — marcado com <code>test.fail()</code> porque o frontend foi identificado sem elemento focável para esse controle.</li>
 </ol>
 <p><code>test.fail()</code> significa que o Playwright <strong>espera que o cenário falhe</strong>; não significa que a aplicação passou na verificação. Além desses testes de acessibilidade, quatro cenários de autorização e produtos também estão marcados como falhas esperadas. Se um cenário marcado passar, o Playwright reporta sucesso inesperado.</p>
-</div></details><details><summary>8. Limpeza da fixture — 1 teste Playwright</summary><div class="detail-body"><p>Fonte: <a href="../tests/fixtures/user-cleanup.spec.ts">user-cleanup.spec.ts</a>.</p>
+</div></details><details><summary>8. Limpeza das fixtures — 2 testes Playwright</summary><div class="detail-body"><p>Fontes: <a href="../tests/fixtures/user-cleanup.spec.ts">user-cleanup.spec.ts</a> e <a href="../tests/fixtures/registration-cleanup.spec.ts">registration-cleanup.spec.ts</a>.</p>
 <ol>
 <li>Criar um usuário pela fixture e verificar pela API, após o teste, que ele foi removido.</li>
+<li>Criar usuário e produto rastreados, rejeitar identificadores fora do padrão e verificar sua remoção após o teste.</li>
 </ol>
 </div></details><details><summary>9. Testes de scripts — 3 testes</summary><div class="detail-body"><p>Fontes: <a href="../scripts/generate-github-summary.test.mjs">generate-github-summary.test.mjs</a> e <a href="../scripts/generate-inventory.test.mjs">generate-inventory.test.mjs</a>.</p>
 <ol>
@@ -445,7 +456,7 @@
 <li>Verificar que o inventário é renderizado com navegação, tabelas, cenários expansíveis e conteúdo HTML escapado.</li>
 <li>Garantir que o inventário gerado seja o mesmo com quebras de linha de Windows ou Unix.</li>
 </ol>
-<p>Esses testes usam o runner nativo do Node.js. <strong>Não fazem parte dos 82 testes Playwright</strong> nem são executados por <code>npm test</code>; são executados separadamente na CI por <code>npm run test:scripts</code>.</p>
+<p>Esses testes usam o runner nativo do Node.js. <strong>Não fazem parte dos 83 testes Playwright</strong> nem são executados por <code>npm test</code>; são executados separadamente na CI por <code>npm run test:scripts</code>.</p>
 </div></details></section>
 <section id="section-6"><h2>Configuração, execução e CI</h2><ul>
 <li><strong>Navegador:</strong> Chromium, em um único projeto do Playwright.</li>

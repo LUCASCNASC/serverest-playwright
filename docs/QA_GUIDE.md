@@ -93,7 +93,9 @@ test('exemplo', async ({ user }) => {
 
 Os testes de cadastro pela área administrativa também usam um administrador criado para o próprio teste. Após cadastrar, validam a linha correspondente em `/admin/listarusuarios`, incluindo a coluna `Administrador` (`true` ou `false`), sem depender de contas que permaneçam no ambiente externo.
 
-Os testes de produtos criam um administrador temporário via API e dados únicos para cada cenário. A fixture remove seu próprio usuário por ID ao final, inclusive após falhas, e sinaliza falhas de exclusão. Usuários criados pela interface e produtos permanecem no ambiente até o reset noturno. Interrupções abruptas podem impedir a limpeza.
+Os testes de cadastro usam `trackUser` e `trackProduct` para registrar dados únicos antes do envio. Ao final, as fixtures consultam o e-mail ou nome exato, verificam os dados de identificação e excluem por ID os registros encontrados; produtos são excluídos com o administrador temporário antes da remoção desse usuário. Uma consulta vazia é aceita, inclusive após o reset noturno; falhas de consulta, autenticação ou exclusão são reportadas. Interrupções abruptas ou uma criação sem resposta após o início da limpeza ainda podem deixar registros até o reset.
+
+Para investigar instabilidade, repita apenas os cenários relevantes, por exemplo `npx playwright test -g "does not create duplicate products" --repeat-each=5`, evitando o período do reset. Use os relatórios para distinguir falhas esperadas, falhas inesperadas e testes que passaram apenas no retry; não aumente timeouts sem evidência.
 
 Nos cenários que deixam apenas um campo vazio, os demais valores são preenchidos e somente o alerta do campo ausente é esperado. Alertas adicionais são tratados como defeito, não ignorados.
 
@@ -101,7 +103,7 @@ Os cenários de produto verificam cadastro com e sem imagem, dados na listagem, 
 
 Em 24/11/2026, foram confirmados dois problemas no cadastro de produtos: após corrigir o nome, o formulário não envia os demais valores visivelmente preenchidos; e um usuário normal consegue abrir a tela administrativa. A pedido do usuário, esses dois cenários estão marcados com `test.fail()` após a preparação e o login.
 
-Os testes também verificam mensagens de validação, formato de e-mail e acesso às rotas administrativas sem sessão ou com usuário normal. O frontend público permite que um usuário normal acesse diretamente o cadastro e a listagem de usuários. Esses dois cenários também estão marcados com `test.fail()` após a navegação; não tentam cadastrar administradores. Falhas esperadas não corrigem os defeitos e não reprovam a execução; se a verificação passar, o Playwright apontará um sucesso inesperado e será necessário remover a marcação.
+Os testes também verificam mensagens de validação, formato de e-mail e acesso às rotas administrativas sem sessão ou com usuário normal. O frontend público permite que um usuário normal acesse diretamente o cadastro e a listagem de usuários. Esses dois cenários também estão marcados com `test.fail()` após a navegação; não tentam cadastrar administradores. Nos testes Axe, a navegação e violações fora dos IDs conhecidos são verificadas antes de marcar a falha esperada. Falhas esperadas não corrigem os defeitos e não reprovam a execução; se a verificação passar, o Playwright apontará um sucesso inesperado e será necessário remover a marcação.
 
 Quando o cenário exige um usuário administrador, use:
 

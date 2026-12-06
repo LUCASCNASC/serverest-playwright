@@ -26,10 +26,10 @@ test.describe('User registration from the administrator area', () => {
     return registerPage;
   }
 
-  test('registers a normal user and verifies the user list details', async ({ page, user }) => {
+  test('registers a normal user and verifies the user list details', async ({ page, user, trackUser }) => {
     const registerPage = await openAdminRegistration(page, user);
     const usersListPage = new UsersListPage(page);
-    const newUser = createUserData('normal');
+    const newUser = trackUser(createUserData('normal'));
 
     await registerPage.register(newUser);
 
@@ -37,10 +37,10 @@ test.describe('User registration from the administrator area', () => {
     await usersListPage.expectUserListed(newUser);
   });
 
-  test('registers an administrator and verifies the user list role', async ({ page, user }) => {
+  test('registers an administrator and verifies the user list role', async ({ page, user, trackUser }) => {
     const registerPage = await openAdminRegistration(page, user);
     const usersListPage = new UsersListPage(page);
-    const newUser = createUserData('admin');
+    const newUser = trackUser(createUserData('admin'));
 
     await registerPage.register(newUser);
 
@@ -48,10 +48,10 @@ test.describe('User registration from the administrator area', () => {
     await usersListPage.expectUserListed(newUser);
   });
 
-  test('preserves accented name characters in the users list', async ({ page, user }) => {
+  test('preserves accented name characters in the users list', async ({ page, user, trackUser }) => {
     const registerPage = await openAdminRegistration(page, user);
     const usersListPage = new UsersListPage(page);
-    const newUser = { ...createUserData('normal'), nome: 'João D’Ávila QA – São Paulo' };
+    const newUser = trackUser({ ...createUserData('normal'), nome: 'João D’Ávila QA – São Paulo' });
 
     await registerPage.register(newUser);
 
@@ -59,11 +59,11 @@ test.describe('User registration from the administrator area', () => {
     await usersListPage.expectUserListed(newUser);
   });
 
-  test('allows the newly registered user to log in', async ({ page, user }) => {
+  test('allows the newly registered user to log in', async ({ page, user, trackUser }) => {
     const registerPage = await openAdminRegistration(page, user);
     const usersListPage = new UsersListPage(page);
     const loginPage = new LoginPage(page);
-    const newUser = createUserData('normal');
+    const newUser = trackUser(createUserData('normal'));
 
     await registerPage.register(newUser);
     await usersListPage.expectUserListed(newUser);
@@ -171,6 +171,7 @@ test.describe('User registration from the administrator area', () => {
 
     await registerPage.register(user);
 
+    await expect(page.getByText('Este email já está sendo usado')).toBeVisible();
     await expect(page.getByTestId('nome')).toHaveValue(user.nome);
     await expect(page.getByTestId('email')).toHaveValue(user.email);
     await expect(page.getByTestId('password')).toHaveValue(user.password);
@@ -196,10 +197,10 @@ test.describe('User registration from the administrator area', () => {
     await expect(page).toHaveURL(/\/admin\/listarusuarios(?:$|[?#])/);
   });
 
-  test('submits the form with the Enter key and verifies the registered user', async ({ page, user }) => {
+  test('submits the form with the Enter key and verifies the registered user', async ({ page, user, trackUser }) => {
     const registerPage = await openAdminRegistration(page, user);
     const usersListPage = new UsersListPage(page);
-    const newUser = createUserData('normal');
+    const newUser = trackUser(createUserData('normal'));
 
     await registerPage.submitWithEnter(newUser.nome, newUser.email, newUser.password);
 

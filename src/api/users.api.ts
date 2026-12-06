@@ -5,6 +5,11 @@ type CreateUserResponse = {
   _id?: string;
 };
 
+type UserList = {
+  quantidade: number;
+  usuarios: (UserData & { _id: string })[];
+};
+
 export class UsersApi {
   constructor(private readonly request: APIRequestContext) {}
 
@@ -29,5 +34,13 @@ export class UsersApi {
     if (!response.ok()) {
       throw new Error(`Failed to delete test user ${id}: ${response.status()} ${await response.text()}`);
     }
+  }
+
+  async findByEmail(email: string): Promise<UserList> {
+    const response = await this.request.get('/usuarios', { params: { email }, timeout: 10_000 });
+    if (!response.ok()) {
+      throw new Error(`User lookup failed: ${response.status()} ${await response.text()}`);
+    }
+    return response.json();
   }
 };
