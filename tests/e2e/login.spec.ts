@@ -1,5 +1,6 @@
 import { test, expect } from '../../src/fixtures/test.js';
 import { LoginPage } from '../../src/pages/login.page.js';
+import { createUserData } from '../../src/data/user.factory.js';
 
 test.describe('Login', () => {
   test('allows a normal user to log in', async ({ page, user }) => {
@@ -59,8 +60,9 @@ test.describe('Login', () => {
     const loginPage = new LoginPage(page);
 
     await loginPage.open();
-    await loginPage.login('invalid.email@example.com', 'invalid-password');
+    await loginPage.login(createUserData().email, 'invalid-password');
 
+    await expect(page.getByText('Email e/ou senha inválidos')).toBeVisible();
     await expect(page).toHaveURL(/\/login(?:$|[?#])/);
   });
 
@@ -68,8 +70,9 @@ test.describe('Login', () => {
     const loginPage = new LoginPage(page);
 
     await loginPage.open();
-    await loginPage.login('invalid.email@example.com', user.password);
+    await loginPage.login(createUserData().email, user.password);
 
+    await expect(page.getByText('Email e/ou senha inválidos')).toBeVisible();
     await expect(page).toHaveURL(/\/login(?:$|[?#])/);
   });
 
@@ -79,6 +82,7 @@ test.describe('Login', () => {
     await loginPage.open();
     await loginPage.login(user.email, 'invalid-password');
 
+    await expect(page.getByText('Email e/ou senha inválidos')).toBeVisible();
     await expect(page).toHaveURL(/\/login(?:$|[?#])/);
   });
 });
@@ -110,6 +114,7 @@ test('does not allow login with an invalid email format', async ({ page, user })
   await loginPage.open();
   await loginPage.login('invalid-email', user.password);
 
+  expect(await page.getByPlaceholder('Digite seu email').evaluate((input: HTMLInputElement) => input.validity.typeMismatch)).toBe(true);
   await expect(page).toHaveURL(/\/login(?:$|[?#])/);
 });
 
@@ -119,6 +124,7 @@ test('preserves credentials after an unsuccessful login attempt', async ({ page,
   await loginPage.open();
   await loginPage.login(user.email, 'invalid-password');
 
+  await expect(page.getByText('Email e/ou senha inválidos')).toBeVisible();
   await expect(page.getByPlaceholder('Digite seu email')).toHaveValue(user.email);
   await expect(page.getByPlaceholder('Digite sua senha')).toHaveValue('invalid-password');
 });

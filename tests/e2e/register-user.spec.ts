@@ -5,19 +5,19 @@ import { LoginPage } from '../../src/pages/login.page.js';
 import { expectRequiredFieldError } from './user-registration.helpers.js';
 
 test.describe('User registration', () => {
-  test('registers a normal user successfully', async ({ page }) => {
+  test('registers a normal user successfully', async ({ page, trackUser }) => {
     const registerPage = new RegisterPage(page);
-    const user = createUserData('normal');
+    const user = trackUser(createUserData('normal'));
 
     await registerPage.open();
     await registerPage.register(user);
 
     await expect(page).toHaveURL(/\/home(?:$|[?#])/);
   });
-  test('allows the newly registered user to log in', async ({ page }) => {
+  test('allows the newly registered user to log in', async ({ page, trackUser }) => {
     const registerPage = new RegisterPage(page);
     const loginPage = new LoginPage(page);
-    const user = createUserData('normal');
+    const user = trackUser(createUserData('normal'));
 
     await registerPage.open();
     await registerPage.register(user);
@@ -29,9 +29,9 @@ test.describe('User registration', () => {
     await expect(page).toHaveURL(/\/home(?:$|[?#])/);
   });
 
-  test('registers an administrator successfully', async ({ page }) => {
+  test('registers an administrator successfully', async ({ page, trackUser }) => {
     const registerPage = new RegisterPage(page);
-    const user = createUserData('admin');
+    const user = trackUser(createUserData('admin'));
 
     await registerPage.open();
     await registerPage.register(user);
@@ -39,9 +39,9 @@ test.describe('User registration', () => {
     await expect(page).toHaveURL(/home/);
   });
 
-  test('registers a user with accented name characters', async ({ page }) => {
+  test('registers a user with accented name characters', async ({ page, trackUser }) => {
     const registerPage = new RegisterPage(page);
-    const user = { ...createUserData('normal'), nome: 'João D’Ávila QA – São Paulo' };
+    const user = trackUser({ ...createUserData('normal'), nome: 'João D’Ávila QA – São Paulo' });
 
     await registerPage.open();
     await registerPage.register(user);
@@ -152,6 +152,7 @@ test.describe('User registration', () => {
     await registerPage.open();
     await registerPage.register(user);
 
+    await expect(page.getByText('Este email já está sendo usado')).toBeVisible();
     await expect(page.getByTestId('nome')).toHaveValue(user.nome);
     await expect(page.getByTestId('email')).toHaveValue(user.email);
     await expect(page.getByTestId('password')).toHaveValue(user.password);
@@ -178,9 +179,9 @@ test.describe('User registration', () => {
     await expect(page).toHaveURL(/\/login(?:$|[?#])/);
   });
 
-  test('submits the form with the Enter key', async ({ page }) => {
+  test('submits the form with the Enter key', async ({ page, trackUser }) => {
     const registerPage = new RegisterPage(page);
-    const user = createUserData();
+    const user = trackUser(createUserData());
 
     await registerPage.open();
     await registerPage.submitWithEnter(user.nome, user.email, user.password);

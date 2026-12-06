@@ -95,7 +95,7 @@ serverest-playwright/
 Os testes não usam usuários fixos gravados no sistema.
 
 O fixture `user` cria um usuário novo antes do teste, com papel de `normal` ou `admin`. Isso elimina dependência de dados que são apagados diariamente pelo ambiente externo.
-Ao final, a fixture tenta excluir apenas o usuário que criou. Usuários criados pela interface e produtos ainda permanecem até o reset noturno; interrupções abruptas também podem impedir a limpeza.
+Ao final, a fixture tenta excluir apenas o usuário que criou. Os testes de cadastro também rastreiam seus usuários e produtos gerados para removê-los por ID; falhas de limpeza são reportadas e interrupções abruptas podem impedi-la.
 
 Essa estratégia deixa os testes:
 

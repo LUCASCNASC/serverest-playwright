@@ -4,7 +4,7 @@ import { HomePage } from '../../src/pages/home.page.js';
 import { LoginPage } from '../../src/pages/login.page.js';
 import type { Page } from '@playwright/test';
 
-async function expectNoWcagViolations(page: Page): Promise<void> {
+async function getWcagViolations(page: Page) {
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa'])
     .analyze();
@@ -17,6 +17,14 @@ async function expectNoWcagViolations(page: Page): Promise<void> {
     nodes: violation.nodes.map((node) => node.target.join(', ')),
   }));
 
+  return violations;
+}
+
+async function expectOnlyKnownWcagViolations(page: Page, knownIds: string[]): Promise<void> {
+  const violations = await getWcagViolations(page);
+  const unexpected = violations.filter((violation) => !knownIds.includes(violation.id));
+  expect(unexpected, JSON.stringify(unexpected, null, 2)).toEqual([]);
+  test.fail(true, 'The external frontend currently has known accessibility violations.');
   expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
 }
 
@@ -51,30 +59,29 @@ async function getKeyboardReachableControls(page: Page, maxTabCount = 20): Promi
 
 test.describe('WCAG accessibility', () => {
   test('login page has no automated WCAG A or AA violations', async ({ page }) => {
-    test.fail(true, 'The external frontend currently has known contrast and image-alt violations.');
     await page.goto('/login');
+    await expect(page.getByRole('heading', { name: 'Login' })).toBeVisible();
 
-    await expectNoWcagViolations(page);
+    await expectOnlyKnownWcagViolations(page, ['color-contrast', 'image-alt']);
   });
 
   test('registration page has no automated WCAG A or AA violations', async ({ page }) => {
-    test.fail(true, 'The external frontend currently has known contrast and image-alt violations.');
     await page.goto('/cadastrarusuarios');
+    await expect(page.getByRole('heading', { name: 'Cadastro' })).toBeVisible();
 
-    await expectNoWcagViolations(page);
+    await expectOnlyKnownWcagViolations(page, ['color-contrast', 'image-alt']);
   });
 
   test('home page has no automated WCAG A or AA violations', async ({ page, user }) => {
-    test.fail(true, 'The external frontend currently has known accessibility violations on the authenticated home screen.');
-
     const loginPage = new LoginPage(page);
     const homePage = new HomePage(page);
 
     await loginPage.open();
     await loginPage.login(user.email, user.password);
     await homePage.expectLoaded();
+    await expect(page).toHaveURL(/\/home(?:$|[?#])/);
 
-    await expectNoWcagViolations(page);
+    await expectOnlyKnownWcagViolations(page, ['color-contrast', 'image-alt', 'link-name']);
   });
 
   test('login controls have accessible names and keyboard access', async ({ page }) => {
@@ -130,11 +137,12 @@ test.describe('WCAG accessibility', () => {
   });
 
   test('registration login link is keyboard accessible', async ({ page }) => {
-    test.fail(true, 'The external frontend renders Entrar without a keyboard-focusable link element.');
     await page.goto('/cadastrarusuarios');
+    await expect(page.getByRole('heading', { name: 'Cadastro' })).toBeVisible();
 
     const reachableControls = await getKeyboardReachableControls(page);
 
+    test.fail(true, 'The external frontend renders Entrar without a keyboard-focusable link element.');
     expect([...reachableControls]).toContain('entrar');
   });
 });

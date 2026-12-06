@@ -4,7 +4,8 @@ import { ProductsApi } from '../../src/api/products.api.js';
 import { HomePage } from '../../src/pages/home.page.js';
 import { LoginPage } from '../../src/pages/login.page.js';
 import { ProductsListPage } from '../../src/pages/products-list.page.js';
-import type { APIRequestContext, Page } from '@playwright/test';
+import type { APIRequestContext, Page, Request } from '@playwright/test';
+import { environment } from '../../src/config/env.js';
 import {
   ProductRegisterPage,
   type ProductRequiredField,
@@ -39,10 +40,10 @@ async function expectProductCount(request: APIRequestContext, name: string, coun
 test.describe('Product registration required fields', () => {
   test.use({ userRole: 'admin' });
 
-  test('shows validation errors for all required fields when submitted empty', async ({ page, user }) => {
+  test('shows validation errors for all required fields when submitted empty', async ({ page, user, trackProduct }) => {
     const productRegisterPage = await openProductRegistration(page, user);
 
-    await productRegisterPage.submit(createProductData(), [
+    await productRegisterPage.submit(trackProduct(createProductData()), [
       'Nome',
       'Preço',
       'Descrição',
@@ -58,10 +59,10 @@ test.describe('Product registration required fields', () => {
     await expect(page).toHaveURL(/\/admin\/cadastrarprodutos(?:$|[?#])/);
   });
   for (const field of ['Nome', 'Preço', 'Descrição', 'Quantidade'] satisfies ProductRequiredField[]) {
-    test(`reports only the missing ${field.toLowerCase()} when other values are valid`, async ({ page, user }) => {
+    test(`reports only the missing ${field.toLowerCase()} when other values are valid`, async ({ page, user, trackProduct }) => {
       const productRegisterPage = await openProductRegistration(page, user);
 
-      await productRegisterPage.submit(createProductData(), [field]);
+      await productRegisterPage.submit(trackProduct(createProductData()), [field]);
       await productRegisterPage.expectRequiredFieldErrors([field]);
       await expect(page).toHaveURL(/\/admin\/cadastrarprodutos(?:$|[?#])/);
     });
@@ -71,9 +72,9 @@ test.describe('Product registration required fields', () => {
 test.describe('Product registration', () => {
   test.use({ userRole: 'admin' });
 
-  test('registers a product without an image and verifies its details', async ({ page, user }) => {
+  test('registers a product without an image and verifies its details', async ({ page, user, trackProduct }) => {
     const registerPage = await openProductRegistration(page, user);
-    const product = createProductData();
+    const product = trackProduct(createProductData());
 
     await registerPage.submit(product);
 
@@ -81,9 +82,9 @@ test.describe('Product registration', () => {
     await new ProductsListPage(page).expectProductListed(product);
   });
 
-  test('registers a product with an image and retains its filename after reload', async ({ page, user }) => {
+  test('registers a product with an image and retains its filename after reload', async ({ page, user, trackProduct }) => {
     const registerPage = await openProductRegistration(page, user);
-    const product = createProductData();
+    const product = trackProduct(createProductData());
     const imageName = 'product.png';
 
     await registerPage.fill(product);
@@ -104,9 +105,9 @@ test.describe('Product registration', () => {
     await productsListPage.expectProductListed(product, imageName);
   });
 
-  test('registers the minimum price and zero quantity', async ({ page, user }) => {
+  test('registers the minimum price and zero quantity', async ({ page, user, trackProduct }) => {
     const registerPage = await openProductRegistration(page, user);
-    const product = { ...createProductData(), preco: 1, quantidade: 0 };
+    const product = trackProduct({ ...createProductData(), preco: 1, quantidade: 0 });
 
     await registerPage.submit(product);
 
@@ -114,11 +115,12 @@ test.describe('Product registration', () => {
     await new ProductsListPage(page).expectProductListed(product);
   });
 
-  test('preserves accented characters in the product name and description', async ({ page, user }) => {
+  test('preserves accented characters in the product name and description', async ({ page, user, trackProduct }) => {
     const registerPage = await openProductRegistration(page, user);
     const product = createProductData();
     product.nome = `Café – ${product.nome}`;
     product.descricao = `Descrição com acentos: ${product.descricao}`;
+    trackProduct(product);
 
     await registerPage.submit(product);
 
@@ -139,9 +141,9 @@ test.describe('Product registration', () => {
     await new ProductRegisterPage(page).expectLoaded();
   });
 
-  test('rejects a duplicate name and preserves entered values', async ({ page, user, request }) => {
+  test('rejects a duplicate name and preserves entered values', async ({ page, user, request, trackProduct }) => {
     const registerPage = await openProductRegistration(page, user);
-    const product = createProductData();
+    const product = trackProduct(createProductData());
     await registerPage.submit(product);
     await new ProductsListPage(page).expectProductListed(product);
     await new HomePage(page).openProductRegistration();
@@ -157,9 +159,9 @@ test.describe('Product registration', () => {
     await expectProductCount(request, product.nome, 1);
   });
 
-  test('allows correcting a required field and registering the product', async ({ page, user }) => {
+  test('allows correcting a required field and registering the product', async ({ page, user, trackProduct }) => {
     const registerPage = await openProductRegistration(page, user);
-    const product = createProductData();
+    const product = trackProduct(createProductData());
 
     await registerPage.submit(product, ['Nome']);
     await registerPage.expectRequiredFieldErrors(['Nome']);
@@ -178,9 +180,9 @@ test.describe('Product registration', () => {
     { field: 'preco', value: -1, message: 'Preco deve ser um número positivo' },
     { field: 'quantidade', value: -1, message: 'Quantidade deve ser maior ou igual a 0' },
   ] as const) {
-    test(`rejects ${invalid.field} ${invalid.value} without registering a product`, async ({ page, user, request }) => {
+    test(`rejects ${invalid.field} ${invalid.value} without registering a product`, async ({ page, user, request, trackProduct }) => {
       const registerPage = await openProductRegistration(page, user);
-      const product = { ...createProductData(), [invalid.field]: invalid.value };
+      const product = trackProduct({ ...createProductData(), [invalid.field]: invalid.value });
 
       await registerPage.submit(product);
 
@@ -191,9 +193,9 @@ test.describe('Product registration', () => {
   }
 
   for (const field of ['Preço', 'Quantidade'] as const) {
-    test(`does not register a product with a decimal ${field.toLowerCase()}`, async ({ page, user, request }) => {
+    test(`does not register a product with a decimal ${field.toLowerCase()}`, async ({ page, user, request, trackProduct }) => {
       const registerPage = await openProductRegistration(page, user);
-      const product = createProductData();
+      const product = trackProduct(createProductData());
       await registerPage.fill(product);
       const input = page.getByRole('spinbutton', { name: `${field}: *` });
       await input.fill('1.5');
@@ -206,9 +208,9 @@ test.describe('Product registration', () => {
     });
   }
 
-  test('submits the product using Enter', async ({ page, user }) => {
+  test('submits the product using Enter', async ({ page, user, trackProduct }) => {
     const registerPage = await openProductRegistration(page, user);
-    const product = createProductData();
+    const product = trackProduct(createProductData());
     await registerPage.fill(product);
 
     await page.getByRole('spinbutton', { name: 'Quantidade: *' }).press('Enter');
@@ -217,15 +219,30 @@ test.describe('Product registration', () => {
     await new ProductsListPage(page).expectProductListed(product);
   });
 
-  test('does not create duplicate products on a double click', async ({ page, user, request }) => {
+  test('does not create duplicate products on a double click', async ({ page, user, request, trackProduct }) => {
     const registerPage = await openProductRegistration(page, user);
-    const product = createProductData();
+    const product = trackProduct(createProductData());
     await registerPage.fill(product);
 
+    const submissions: Request[] = [];
+    const productUrl = new URL('/produtos', environment.apiBaseUrl).href;
+    page.on('request', (submission) => {
+      if (submission.method() === 'POST' && submission.url() === productUrl) {
+        submissions.push(submission);
+      }
+    });
     await page.getByRole('button', { name: 'Cadastrar', exact: true }).dblclick();
 
     await expect(page).toHaveURL(/\/admin\/listarprodutos(?:$|[?#])/);
     await new ProductsListPage(page).expectProductListed(product);
+    expect(submissions.length).toBeGreaterThan(0);
+    for (const submission of submissions) {
+      const response = await submission.response();
+      expect(response, 'Product submission did not receive a response').not.toBeNull();
+      if (response) {
+        expect(await response.finished()).toBeNull();
+      }
+    }
     await expectProductCount(request, product.nome, 1);
   });
 

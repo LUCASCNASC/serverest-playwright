@@ -3,7 +3,7 @@ import { environment } from '../config/env.js';
 
 type ProductList = {
   quantidade: number;
-  produtos: { nome: string }[];
+  produtos: { _id: string; nome: string; descricao: string }[];
 };
 
 export class ProductsApi {
@@ -17,5 +17,15 @@ export class ProductsApi {
       throw new Error(`Product lookup failed: ${response.status()} ${await response.text()}`);
     }
     return response.json();
+  }
+
+  async delete(id: string, authorization: string): Promise<void> {
+    const response = await this.request.delete(`${environment.apiBaseUrl}/produtos/${encodeURIComponent(id)}`, {
+      headers: { Authorization: authorization },
+      timeout: 10_000,
+    });
+    if (!response.ok()) {
+      throw new Error(`Failed to delete test product ${id}: ${response.status()} ${await response.text()}`);
+    }
   }
 }

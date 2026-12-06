@@ -1,12 +1,12 @@
 # Inventário de cenários — ServeRest Playwright
 
-**Referência dos cenários:** 28/11/2026.
+**Referência dos cenários:** 03/12/2026.
 
 **Escopo:** estrutura local e cenários automatizados disponíveis no projeto.
 
 ## Resumo
 
-O projeto automatiza a interface do ServeRest usando Playwright e TypeScript. A descoberta em 28/11/2026 identificou **82 testes Playwright**: 81 E2E organizados em oito arquivos e um teste de limpeza de fixture, configurados para Chromium. Há ainda **3 testes de scripts** executados separadamente: **85 testes automatizados ao todo**.
+O projeto automatiza a interface do ServeRest usando Playwright e TypeScript. São **83 testes Playwright**: 81 E2E organizados em oito arquivos e dois testes de limpeza de fixtures, configurados para Chromium. Há ainda **3 testes de scripts** executados separadamente: **86 testes automatizados ao todo**.
 
 ## Relação dos testes com as partes do sistema
 
@@ -24,7 +24,7 @@ Cada teste E2E é contado uma única vez pela parte que valida principalmente. F
 
 O teste de navegação por teclado do formulário de produto está incluído nos 22 testes de produtos. Os testes de listagem de usuários e produtos fazem parte dos fluxos de cadastro; não são suítes independentes de listagem.
 
-Além dos testes E2E, há **1 teste da fixture** de limpeza de usuário, executado pelo Playwright, e **3 testes de scripts** para os relatórios e o inventário, executados pelo Node.js. Eles validam a automação, não uma tela do sistema. Não há testes independentes de API, compra ou carrinho.
+Além dos testes E2E, há **2 testes de fixtures** de limpeza, executados pelo Playwright, e **3 testes de scripts** para os relatórios e o inventário, executados pelo Node.js. Eles validam a automação, não uma tela do sistema. Não há testes independentes de API, compra ou carrinho.
 
 ## Distribuição por arquivo e tipo
 
@@ -38,9 +38,10 @@ Além dos testes E2E, há **1 teste da fixture** de limpeza de usuário, executa
 | Cadastro de produtos | [register-product.spec.ts](../tests/e2e/register-product.spec.ts) e [register-product-access.spec.ts](../tests/e2e/register-product-access.spec.ts) | 22 |
 | Acessibilidade | [accessibility.spec.ts](../tests/e2e/accessibility.spec.ts) | 7 |
 | Limpeza da fixture de usuário | [user-cleanup.spec.ts](../tests/fixtures/user-cleanup.spec.ts) | 1 |
-| **Total** | | **82** |
+| Limpeza de cadastros rastreados | [registration-cleanup.spec.ts](../tests/fixtures/registration-cleanup.spec.ts) | 1 |
+| **Total** | | **83** |
 
-**Implementado não significa aprovado.** Na execução local com configuração de CI, iniciada em **28/11/2026 às 12h47 (UTC−3)**, 74 testes passaram e 8 apresentaram falhas esperadas: quatro de acessibilidade e quatro de cadastro e autorização. O Playwright considerou a execução bem-sucedida, mas as falhas esperadas não significam que os defeitos foram corrigidos.
+**Implementado não significa aprovado.** Na execução local completa com configuração de CI, iniciada em **03/12/2026 às 12h08 (UTC−3)**, 75 testes passaram e 8 apresentaram falhas esperadas; não houve falhas inesperadas nem testes flaky. Falhas esperadas não significam que os defeitos foram corrigidos.
 
 | Área | Passaram | Falhas esperadas |
 |---|---:|---:|
@@ -52,7 +53,8 @@ Além dos testes E2E, há **1 teste da fixture** de limpeza de usuário, executa
 | Cadastro de produtos | 20 | 2 |
 | Acessibilidade | 3 | 4 |
 | Limpeza da fixture de usuário | 1 | 0 |
-| **Total** | **74** | **8** |
+| Limpeza de cadastros rastreados | 1 | 0 |
+| **Total** | **75** | **8** |
 
 ## Organização do projeto
 
@@ -60,7 +62,7 @@ Além dos testes E2E, há **1 teste da fixture** de limpeza de usuário, executa
 |---|---|
 | [tests/e2e](../tests/e2e) | Cenários de interface, navegação e acessibilidade, organizados por funcionalidade. |
 | [tests/api](../tests/api) | Pasta reservada para testes de API; atualmente contém apenas um README, sem arquivos de teste. |
-| [tests/fixtures](../tests/fixtures) | Teste de integração que verifica a limpeza do usuário criado pela fixture. |
+| [tests/fixtures](../tests/fixtures) | Testes de integração da limpeza de usuários e produtos rastreados. |
 | [src/pages](../src/pages) | Page Objects que centralizam seletores e ações de login, home, cadastro de usuários, listagem de usuários e cadastro de produtos. |
 | [src/fixtures/test.ts](../src/fixtures/test.ts) | Fixture `user`, responsável por criar um usuário normal ou administrador via API para o teste. |
 | [src/api/users.api.ts](../src/api/users.api.ts) | Cliente que cria usuários via `POST /usuarios` para preparar dados. É suporte aos testes E2E, não uma suíte de testes de API. |
@@ -75,7 +77,7 @@ Além dos testes E2E, há **1 teste da fixture** de limpeza de usuário, executa
 
 ### Dados e reset noturno
 
-O ambiente ServeRest é externo e **apaga os dados à noite, inclusive usuários**. Os testes usam dados gerados para cada execução; não devem depender de contas ou produtos de dias anteriores. A fixture tenta excluir somente o usuário criado por ela, usando o ID retornado pela API, e fecha o contexto mesmo se a exclusão falhar. Usuários criados pela interface e produtos não são excluídos pela fixture e podem permanecer até o reset. Uma interrupção abrupta também pode impedir a limpeza.
+O ambiente ServeRest é externo e **apaga os dados à noite, inclusive usuários**. Os testes usam dados gerados para cada execução; não devem depender de contas ou produtos de dias anteriores. As fixtures tentam limpar os registros próprios por ID, inclusive os cadastros rastreados pela interface, e fecham seus contextos mesmo em caso de falha. Uma interrupção abrupta ou uma criação concluída depois da consulta de limpeza pode deixar registros até o reset.
 
 ## Cenários implementados
 
@@ -214,11 +216,12 @@ Fonte: [accessibility.spec.ts](../tests/e2e/accessibility.spec.ts).
 
 `test.fail()` significa que o Playwright **espera que o cenário falhe**; não significa que a aplicação passou na verificação. Além desses testes de acessibilidade, quatro cenários de autorização e produtos também estão marcados como falhas esperadas. Se um cenário marcado passar, o Playwright reporta sucesso inesperado.
 
-### 8. Limpeza da fixture — 1 teste Playwright
+### 8. Limpeza das fixtures — 2 testes Playwright
 
-Fonte: [user-cleanup.spec.ts](../tests/fixtures/user-cleanup.spec.ts).
+Fontes: [user-cleanup.spec.ts](../tests/fixtures/user-cleanup.spec.ts) e [registration-cleanup.spec.ts](../tests/fixtures/registration-cleanup.spec.ts).
 
 1. Criar um usuário pela fixture e verificar pela API, após o teste, que ele foi removido.
+2. Criar usuário e produto rastreados, rejeitar identificadores fora do padrão e verificar sua remoção após o teste.
 
 ### 9. Testes de scripts — 3 testes
 
@@ -228,7 +231,7 @@ Fontes: [generate-github-summary.test.mjs](../scripts/generate-github-summary.te
 2. Verificar que o inventário é renderizado com navegação, tabelas, cenários expansíveis e conteúdo HTML escapado.
 3. Garantir que o inventário gerado seja o mesmo com quebras de linha de Windows ou Unix.
 
-Esses testes usam o runner nativo do Node.js. **Não fazem parte dos 82 testes Playwright** nem são executados por `npm test`; são executados separadamente na CI por `npm run test:scripts`.
+Esses testes usam o runner nativo do Node.js. **Não fazem parte dos 83 testes Playwright** nem são executados por `npm test`; são executados separadamente na CI por `npm run test:scripts`.
 
 ## Configuração, execução e CI
 
