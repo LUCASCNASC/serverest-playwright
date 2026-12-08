@@ -13,6 +13,9 @@ Os cenários atuais cobrem:
 - cadastro de usuários
 - cadastro de usuários pela área administrativa, com validação dos dados e do perfil na lista
 - cadastro de produtos, validações de campos, listagem, imagem e acesso administrativo
+- exclusão de usuários e produtos criados pelos testes
+- persistência da sessão após atualização, logout e proteção da lista administrativa de produtos
+- pesquisa de produtos, detalhes e inclusão e limpeza da lista de compras
 - tratamento de e-mail duplicado
 - validação explícita de campos obrigatórios e proteção das rotas administrativas
 - navegação de login para cadastro e vice-versa

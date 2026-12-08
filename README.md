@@ -10,6 +10,8 @@ O objetivo principal é validar cenários reais como login, cadastro, navegaçã
 - testes de cadastro de usuário
 - testes de cadastro de usuários pela área administrativa, incluindo a confirmação do perfil na listagem
 - validação dos campos obrigatórios no cadastro de produtos
+- exclusão de registros próprios, persistência de sessão e logout
+- pesquisa e detalhes de produtos e lista de compras
 - acesso à home após autenticação
 - clientes de API para suporte aos testes E2E; a suíte independente de API ainda não foi implementada
 - testes de acessibilidade com Axe e navegação por teclado
