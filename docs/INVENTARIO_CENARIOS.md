@@ -1,12 +1,12 @@
 # Inventário de cenários — ServeRest Playwright
 
-**Referência dos cenários:** 03/12/2026.
+**Referência dos cenários:** 07/12/2026.
 
 **Escopo:** estrutura local e cenários automatizados disponíveis no projeto.
 
 ## Resumo
 
-O projeto automatiza a interface do ServeRest usando Playwright e TypeScript. São **83 testes Playwright**: 81 E2E organizados em oito arquivos e dois testes de limpeza de fixtures, configurados para Chromium. Há ainda **3 testes de scripts** executados separadamente: **86 testes automatizados ao todo**.
+O projeto automatiza a interface do ServeRest usando Playwright e TypeScript. São **92 testes Playwright**: 90 E2E organizados em nove arquivos e dois testes de limpeza de fixtures, configurados para Chromium. Há ainda **3 testes de scripts** executados separadamente: **95 testes automatizados ao todo**.
 
 ## Relação dos testes com as partes do sistema
 
@@ -14,15 +14,17 @@ Cada teste E2E é contado uma única vez pela parte que valida principalmente. F
 
 | Parte do sistema | Testes E2E | Relação com a funcionalidade |
 |---|---:|---|
-| Login | 15 | 13 de autenticação e validação da tela; 2 de acessibilidade no login. |
+| Login e sessão | 19 | 13 de login, 2 de acessibilidade e 4 de sessão e logout. |
 | Cadastro público de usuários | 20 | 17 de cadastro e validação; 3 de acessibilidade nessa tela. |
 | Cadastro administrativo de usuários | 17 | Cadastro, validação e conferência dos dados e perfil na lista de usuários. |
 | Acesso administrativo de usuários | 3 | Proteção do cadastro e da lista para visitantes sem sessão ou usuários comuns. |
-| Cadastro e acesso a produtos | 22 | Formulário, validações, listagem após cadastro, imagem, teclado e proteção de acesso. |
+| Cadastro e acesso a produtos | 24 | Formulário, validações, listagem, imagem, teclado, exclusão e proteção de acesso. |
+| Manutenção de usuários | 1 | Exclusão de um usuário criado pelo teste. |
+| Pesquisa e lista de compras | 2 | Detalhes do produto e inclusão e limpeza da lista. |
 | Home | 4 | 2 de acesso após login e 2 de acessibilidade na home. |
-| **Total E2E** | **81** | Interface do ServeRest. |
+| **Total E2E** | **90** | Interface do ServeRest. |
 
-O teste de navegação por teclado do formulário de produto está incluído nos 22 testes de produtos. Os testes de listagem de usuários e produtos fazem parte dos fluxos de cadastro; não são suítes independentes de listagem.
+O teste de navegação por teclado do formulário de produto está incluído nos testes de produtos. Alguns testes de listagem fazem parte dos fluxos de cadastro.
 
 Além dos testes E2E, há **2 testes de fixtures** de limpeza, executados pelo Playwright, e **3 testes de scripts** para os relatórios e o inventário, executados pelo Node.js. Eles validam a automação, não uma tela do sistema. Não há testes independentes de API, compra ou carrinho.
 
@@ -37,11 +39,12 @@ Além dos testes E2E, há **2 testes de fixtures** de limpeza, executados pelo P
 | Acesso administrativo de usuários | [register-user-access.spec.ts](../tests/e2e/register-user-access.spec.ts) | 3 |
 | Cadastro de produtos | [register-product.spec.ts](../tests/e2e/register-product.spec.ts) e [register-product-access.spec.ts](../tests/e2e/register-product-access.spec.ts) | 22 |
 | Acessibilidade | [accessibility.spec.ts](../tests/e2e/accessibility.spec.ts) | 7 |
+| Gestão, sessão e catálogo | [management-and-catalog.spec.ts](../tests/e2e/management-and-catalog.spec.ts) | 9 |
 | Limpeza da fixture de usuário | [user-cleanup.spec.ts](../tests/fixtures/user-cleanup.spec.ts) | 1 |
 | Limpeza de cadastros rastreados | [registration-cleanup.spec.ts](../tests/fixtures/registration-cleanup.spec.ts) | 1 |
-| **Total** | | **83** |
+| **Total** | | **92** |
 
-**Implementado não significa aprovado.** Na execução local completa com configuração de CI, iniciada em **03/12/2026 às 12h08 (UTC−3)**, 75 testes passaram e 8 apresentaram falhas esperadas; não houve falhas inesperadas nem testes flaky. Falhas esperadas não significam que os defeitos foram corrigidos.
+**Implementado não significa aprovado.** Na execução local completa com configuração de CI e sem retries, iniciada em **07/12/2026 às 20h45 (UTC−3)**, 84 testes passaram e 8 apresentaram falhas esperadas, sem falhas inesperadas. Em uma repetição anterior, a API retornou HTTP 401 durante a preparação de um novo cenário; a causa não foi confirmada. Falhas esperadas não significam que os defeitos foram corrigidos.
 
 | Área | Passaram | Falhas esperadas |
 |---|---:|---:|
@@ -52,9 +55,10 @@ Além dos testes E2E, há **2 testes de fixtures** de limpeza, executados pelo P
 | Acesso administrativo de usuários | 1 | 2 |
 | Cadastro de produtos | 20 | 2 |
 | Acessibilidade | 3 | 4 |
+| Gestão, sessão e catálogo | 9 | 0 |
 | Limpeza da fixture de usuário | 1 | 0 |
 | Limpeza de cadastros rastreados | 1 | 0 |
-| **Total** | **75** | **8** |
+| **Total** | **84** | **8** |
 
 ## Organização do projeto
 
@@ -99,7 +103,7 @@ Fonte: [login.spec.ts](../tests/e2e/login.spec.ts).
 12. Preservação dos valores dos campos após tentativa malsucedida.
 13. Envio das credenciais com a tecla Enter.
 
-**Limite das verificações:** nos casos de credenciais inválidas e formato inválido, o código verifica principalmente a permanência na rota de login; não valida uma mensagem específica de erro em todos eles.
+Credenciais inválidas são verificadas pela mensagem de erro e pela permanência na rota; o formato inválido é verificado pela validação nativa do campo.
 
 ### 2. Home — 2 testes
 
@@ -216,14 +220,30 @@ Fonte: [accessibility.spec.ts](../tests/e2e/accessibility.spec.ts).
 
 `test.fail()` significa que o Playwright **espera que o cenário falhe**; não significa que a aplicação passou na verificação. Além desses testes de acessibilidade, quatro cenários de autorização e produtos também estão marcados como falhas esperadas. Se um cenário marcado passar, o Playwright reporta sucesso inesperado.
 
-### 8. Limpeza das fixtures — 2 testes Playwright
+### 8. Gestão, sessão e catálogo — 9 testes
+
+Fonte: [management-and-catalog.spec.ts](../tests/e2e/management-and-catalog.spec.ts).
+
+1. Excluir pela listagem administrativa um usuário criado para o teste e confirmar sua ausência na API.
+2. Excluir pela listagem administrativa um produto criado para o teste e confirmar sua ausência na API.
+3. Manter a sessão de um usuário normal ao atualizar a home.
+4. Fazer logout como usuário normal e confirmar que a lista administrativa de produtos exige login.
+5. Manter a sessão de um administrador ao atualizar a home.
+6. Fazer logout como administrador e confirmar que a lista administrativa de produtos exige login.
+7. Redirecionar uma visita sem sessão à lista administrativa de produtos para o login.
+8. Pesquisar um produto próprio e verificar nome, preço, quantidade e descrição em seus detalhes.
+9. Adicionar um produto próprio à lista de compras e limpar a lista.
+
+Os registros são criados durante o teste e removidos pelas fixtures; os testes não excluem registros de terceiros.
+
+### 9. Limpeza das fixtures — 2 testes Playwright
 
 Fontes: [user-cleanup.spec.ts](../tests/fixtures/user-cleanup.spec.ts) e [registration-cleanup.spec.ts](../tests/fixtures/registration-cleanup.spec.ts).
 
 1. Criar um usuário pela fixture e verificar pela API, após o teste, que ele foi removido.
 2. Criar usuário e produto rastreados, rejeitar identificadores fora do padrão e verificar sua remoção após o teste.
 
-### 9. Testes de scripts — 3 testes
+### 10. Testes de scripts — 3 testes
 
 Fontes: [generate-github-summary.test.mjs](../scripts/generate-github-summary.test.mjs) e [generate-inventory.test.mjs](../scripts/generate-inventory.test.mjs).
 
@@ -231,7 +251,7 @@ Fontes: [generate-github-summary.test.mjs](../scripts/generate-github-summary.te
 2. Verificar que o inventário é renderizado com navegação, tabelas, cenários expansíveis e conteúdo HTML escapado.
 3. Garantir que o inventário gerado seja o mesmo com quebras de linha de Windows ou Unix.
 
-Esses testes usam o runner nativo do Node.js. **Não fazem parte dos 83 testes Playwright** nem são executados por `npm test`; são executados separadamente na CI por `npm run test:scripts`.
+Esses testes usam o runner nativo do Node.js. **Não fazem parte dos 92 testes Playwright** nem são executados por `npm test`; são executados separadamente na CI por `npm run test:scripts`.
 
 ## Configuração, execução e CI
 
