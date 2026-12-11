@@ -26,13 +26,24 @@ When adding a screen:
 4. Keep assertions in the spec unless the assertion represents the Page Object's loaded state.
 5. Prefer `data-testid`, accessible roles, and stable placeholders over CSS classes or DOM position.
 
+## Test organization
+
+Keep each spec focused on a feature or flow:
+
+- `management.spec.ts`: administrative deletion of test users and products.
+- `session-and-access.spec.ts`: session persistence, logout, and unauthenticated access.
+- `product-discovery-and-shopping-list.spec.ts`: product details and shopping-list behavior.
+
+Shared scenario records are prepared by `src/fixtures/test-records.ts`. Fixture implementations live in `src/fixtures`; tests that verify their cleanup behavior live in `tests/fixtures`.
+
 ## Test Data
 
 Use `createUserData()` for registration scenarios. Use the `user` fixture when a test needs a user that already exists, such as login or duplicate e-mail validation.
 
 Do not share credentials between tests. Each test should create or receive its own data so execution order and parallel workers do not affect the result.
-Admin-area registration tests use a newly created administrator fixture and dynamically generated users; they verify successful registrations in the users list, including the `Administrador` value. The fixture deletes only its own user by ID after each test. Users created through the UI and products remain until the nightly reset; abrupt interruption can prevent fixture cleanup.
-Product tests create a fresh administrator and unique product data. Successful scenarios create products that remain in the external environment until the nightly reset.
+Admin-area registration tests use a newly created administrator fixture and dynamically generated users; they verify successful registrations in the users list, including the `Administrador` value. UI-created users and products are tracked and removed by the shared cleanup fixtures. Product scenarios create a fresh administrator and unique product data.
+
+The external environment resets data nightly, including users. Do not rely on that reset for routine cleanup: fixtures remove only records created by the current test, while the nightly reset is a fallback for records left behind by an interrupted run.
 When testing one missing field, the other values are valid and only that field's required alert is expected. Unexpected validation alerts therefore fail the scenario instead of being ignored.
 The image scenario checks the displayed filename after reloading the list, not the stored file contents. Product name uniqueness and numeric limits follow the public ServeRest OpenAPI contract.
 

@@ -45,7 +45,7 @@
     <nav class="panel" aria-label="Navegação do inventário"><strong>Navegação</strong><a href="#section-1">Resumo</a><a href="#section-2">Relação dos testes com as partes do sistema</a><a href="#section-3">Distribuição por arquivo e tipo</a><a href="#section-4">Organização do projeto</a><a href="#section-5">Cenários implementados</a><a href="#section-6">Configuração, execução e CI</a><a href="#section-7">Limitações e próximos pontos de atenção</a></nav>
     <article><div class="intro"><p><strong>Referência dos cenários:</strong> 07/12/2026.</p>
 <p><strong>Escopo:</strong> estrutura local e cenários automatizados disponíveis no projeto.</p>
-</div><section id="section-1"><h2>Resumo</h2><p>O projeto automatiza a interface do ServeRest usando Playwright e TypeScript. São <strong>92 testes Playwright</strong>: 90 E2E organizados em nove arquivos e dois testes de limpeza de fixtures, configurados para Chromium. Há ainda <strong>3 testes de scripts</strong> executados separadamente: <strong>95 testes automatizados ao todo</strong>.</p>
+</div><section id="section-1"><h2>Resumo</h2><p>O projeto automatiza a interface do ServeRest usando Playwright e TypeScript. São <strong>92 testes Playwright</strong>: 90 E2E organizados em onze arquivos e dois testes de limpeza de fixtures, configurados para Chromium. Há ainda <strong>3 testes de scripts</strong> executados separadamente: <strong>95 testes automatizados ao todo</strong>.</p>
 </section>
 <section id="section-2"><h2>Relação dos testes com as partes do sistema</h2><p>Cada teste E2E é contado uma única vez pela parte que valida principalmente. Fluxos podem passar por outras telas, como login e home, sem serem contados novamente.</p>
 <div class="table-wrap"><table>
@@ -152,9 +152,19 @@
 <td style="text-align:right">7</td>
 </tr>
 <tr>
-<td>Gestão, sessão e catálogo</td>
-<td><a href="../tests/e2e/management-and-catalog.spec.ts">management-and-catalog.spec.ts</a></td>
-<td style="text-align:right">9</td>
+<td>Gestão administrativa</td>
+<td><a href="../tests/e2e/management.spec.ts">management.spec.ts</a></td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>Sessão e acesso</td>
+<td><a href="../tests/e2e/session-and-access.spec.ts">session-and-access.spec.ts</a></td>
+<td style="text-align:right">5</td>
+</tr>
+<tr>
+<td>Pesquisa e lista de compras</td>
+<td><a href="../tests/e2e/product-discovery-and-shopping-list.spec.ts">product-discovery-and-shopping-list.spec.ts</a></td>
+<td style="text-align:right">2</td>
 </tr>
 <tr>
 <td>Limpeza da fixture de usuário</td>
@@ -259,7 +269,7 @@
 </tr>
 <tr>
 <td><a href="../tests/fixtures">tests/fixtures</a></td>
-<td>Testes de integração da limpeza de usuários e produtos rastreados.</td>
+<td>Testes do ciclo de vida e da limpeza das fixtures compartilhadas; não são a implementação das fixtures.</td>
 </tr>
 <tr>
 <td><a href="../src/pages">src/pages</a></td>
@@ -267,7 +277,11 @@
 </tr>
 <tr>
 <td><a href="../src/fixtures/test.ts">src/fixtures/test.ts</a></td>
-<td>Fixture <code>user</code>, responsável por criar um usuário normal ou administrador via API para o teste.</td>
+<td>Fixtures <code>user</code>, <code>trackUser</code> e <code>trackProduct</code>, responsáveis por preparar e limpar registros de teste.</td>
+</tr>
+<tr>
+<td><a href="../src/fixtures/test-records.ts">src/fixtures/test-records.ts</a></td>
+<td>Fixtures compartilhadas <code>shopper</code> e <code>product</code> para cenários de gestão e catálogo.</td>
 </tr>
 <tr>
 <td><a href="../src/api/users.api.ts">src/api/users.api.ts</a></td>
@@ -465,8 +479,7 @@
 <li>Acesso por teclado ao controle de login na tela de cadastro — marcado com <code>test.fail()</code> porque o frontend foi identificado sem elemento focável para esse controle.</li>
 </ol>
 <p><code>test.fail()</code> significa que o Playwright <strong>espera que o cenário falhe</strong>; não significa que a aplicação passou na verificação. Além desses testes de acessibilidade, quatro cenários de autorização e produtos também estão marcados como falhas esperadas. Se um cenário marcado passar, o Playwright reporta sucesso inesperado.</p>
-</div></details><details><summary>8. Gestão, sessão e catálogo — 9 testes</summary><div class="detail-body"><p>Fonte: <a href="../tests/e2e/management-and-catalog.spec.ts">management-and-catalog.spec.ts</a>.</p>
-<ol>
+</div></details><details><summary>8. Gestão, sessão e catálogo — 9 testes</summary><div class="detail-body"><ol>
 <li>Excluir pela listagem administrativa um usuário criado para o teste e confirmar sua ausência na API.</li>
 <li>Excluir pela listagem administrativa um produto criado para o teste e confirmar sua ausência na API.</li>
 <li>Manter a sessão de um usuário normal ao atualizar a home.</li>
@@ -478,6 +491,11 @@
 <li>Adicionar um produto próprio à lista de compras e limpar a lista.</li>
 </ol>
 <p>Os registros são criados durante o teste e removidos pelas fixtures; os testes não excluem registros de terceiros.</p>
+<ul>
+<li>Cenários 1–2: <a href="../tests/e2e/management.spec.ts">management.spec.ts</a>.</li>
+<li>Cenários 3–7: <a href="../tests/e2e/session-and-access.spec.ts">session-and-access.spec.ts</a>.</li>
+<li>Cenários 8–9: <a href="../tests/e2e/product-discovery-and-shopping-list.spec.ts">product-discovery-and-shopping-list.spec.ts</a>.</li>
+</ul>
 </div></details><details><summary>9. Limpeza das fixtures — 2 testes Playwright</summary><div class="detail-body"><p>Fontes: <a href="../tests/fixtures/user-cleanup.spec.ts">user-cleanup.spec.ts</a> e <a href="../tests/fixtures/registration-cleanup.spec.ts">registration-cleanup.spec.ts</a>.</p>
 <ol>
 <li>Criar um usuário pela fixture e verificar pela API, após o teste, que ele foi removido.</li>

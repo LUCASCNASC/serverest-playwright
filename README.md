@@ -53,15 +53,13 @@ API_BASE_URL=https://serverest.dev
 Crie um arquivo `.env` na raiz do projeto com o conteúdo abaixo:
 
 ```powershell
-@"
-WEB_BASE_URL=https://front.serverest.dev
-API_BASE_URL=https://serverest.dev
-"@ | Set-Content .env
+Copy-Item .env.example .env
 ```
 
 Importante:
 
 - o arquivo `.env` é local e não deve entrar no Git
+- ajuste as URLs no `.env` somente se for necessário usar outro ambiente
 - não salve credenciais reais, tokens ou dados sensíveis
 - o projeto lê esse arquivo automaticamente
 
@@ -80,9 +78,9 @@ serverest-playwright/
 │   └── pages/                 # Page Objects da interface
 ├── tests/
 │   ├── api/                   # reservado para futuros testes de API
-│   └── e2e/                   # testes de interface
-├── .env                       # ambiente local (não versionado)
-├── commands.md                # referência rápida de comandos
+│   ├── e2e/                   # testes de interface organizados por fluxo
+│   └── fixtures/              # testes de limpeza das fixtures compartilhadas
+├── .env.example               # modelo de configuração local
 ├── eslint.config.js           # configuração do ESLint
 ├── playwright.config.ts       # configuração do Playwright
 ├── package.json               # scripts e dependências
@@ -92,12 +90,15 @@ serverest-playwright/
 └── README.md                  # documentação principal
 ```
 
-## Como o projeto evita dados frágil
+## Como o projeto evita dados frágeis
 
 Os testes não usam usuários fixos gravados no sistema.
 
-O fixture `user` cria um usuário novo antes do teste, com papel de `normal` ou `admin`. Isso elimina dependência de dados que são apagados diariamente pelo ambiente externo.
-Ao final, a fixture tenta excluir apenas o usuário que criou. Os testes de cadastro também rastreiam seus usuários e produtos gerados para removê-los por ID; falhas de limpeza são reportadas e interrupções abruptas podem impedi-la.
+A fixture `user` cria um usuário novo antes do teste, com papel de `normal` ou `admin`, e remove esse usuário pelo ID ao final. As fixtures `trackUser` e `trackProduct` rastreiam somente dados de teste gerados para removê-los após o cenário; os testes de gestão e catálogo reutilizam os registros preparados em `src/fixtures/test-records.ts`.
+
+O ambiente externo apaga os dados à noite, inclusive usuários. A limpeza de cada teste evita dependência do reset noturno; esse reset é apenas uma proteção adicional para registros que não puderam ser removidos, por exemplo após interrupção abrupta.
+
+Os testes que verificam diretamente o ciclo de vida das fixtures ficam em `tests/fixtures`; a implementação compartilhada fica em `src/fixtures`.
 
 Essa estratégia deixa os testes:
 
