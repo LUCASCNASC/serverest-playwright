@@ -6,7 +6,7 @@
 
 ## Resumo
 
-O projeto automatiza a interface do ServeRest usando Playwright e TypeScript. São **92 testes Playwright**: 90 E2E organizados em nove arquivos e dois testes de limpeza de fixtures, configurados para Chromium. Há ainda **3 testes de scripts** executados separadamente: **95 testes automatizados ao todo**.
+O projeto automatiza a interface do ServeRest usando Playwright e TypeScript. São **92 testes Playwright**: 90 E2E organizados em onze arquivos e dois testes de limpeza de fixtures, configurados para Chromium. Há ainda **3 testes de scripts** executados separadamente: **95 testes automatizados ao todo**.
 
 ## Relação dos testes com as partes do sistema
 
@@ -39,7 +39,9 @@ Além dos testes E2E, há **2 testes de fixtures** de limpeza, executados pelo P
 | Acesso administrativo de usuários | [register-user-access.spec.ts](../tests/e2e/register-user-access.spec.ts) | 3 |
 | Cadastro de produtos | [register-product.spec.ts](../tests/e2e/register-product.spec.ts) e [register-product-access.spec.ts](../tests/e2e/register-product-access.spec.ts) | 22 |
 | Acessibilidade | [accessibility.spec.ts](../tests/e2e/accessibility.spec.ts) | 7 |
-| Gestão, sessão e catálogo | [management-and-catalog.spec.ts](../tests/e2e/management-and-catalog.spec.ts) | 9 |
+| Gestão administrativa | [management.spec.ts](../tests/e2e/management.spec.ts) | 2 |
+| Sessão e acesso | [session-and-access.spec.ts](../tests/e2e/session-and-access.spec.ts) | 5 |
+| Pesquisa e lista de compras | [product-discovery-and-shopping-list.spec.ts](../tests/e2e/product-discovery-and-shopping-list.spec.ts) | 2 |
 | Limpeza da fixture de usuário | [user-cleanup.spec.ts](../tests/fixtures/user-cleanup.spec.ts) | 1 |
 | Limpeza de cadastros rastreados | [registration-cleanup.spec.ts](../tests/fixtures/registration-cleanup.spec.ts) | 1 |
 | **Total** | | **92** |
@@ -66,9 +68,10 @@ Além dos testes E2E, há **2 testes de fixtures** de limpeza, executados pelo P
 |---|---|
 | [tests/e2e](../tests/e2e) | Cenários de interface, navegação e acessibilidade, organizados por funcionalidade. |
 | [tests/api](../tests/api) | Pasta reservada para testes de API; atualmente contém apenas um README, sem arquivos de teste. |
-| [tests/fixtures](../tests/fixtures) | Testes de integração da limpeza de usuários e produtos rastreados. |
+| [tests/fixtures](../tests/fixtures) | Testes do ciclo de vida e da limpeza das fixtures compartilhadas; não são a implementação das fixtures. |
 | [src/pages](../src/pages) | Page Objects que centralizam seletores e ações de login, home, cadastro de usuários, listagem de usuários e cadastro de produtos. |
-| [src/fixtures/test.ts](../src/fixtures/test.ts) | Fixture `user`, responsável por criar um usuário normal ou administrador via API para o teste. |
+| [src/fixtures/test.ts](../src/fixtures/test.ts) | Fixtures `user`, `trackUser` e `trackProduct`, responsáveis por preparar e limpar registros de teste. |
+| [src/fixtures/test-records.ts](../src/fixtures/test-records.ts) | Fixtures compartilhadas `shopper` e `product` para cenários de gestão e catálogo. |
 | [src/api/users.api.ts](../src/api/users.api.ts) | Cliente que cria usuários via `POST /usuarios` para preparar dados. É suporte aos testes E2E, não uma suíte de testes de API. |
 | [src/api/products.api.ts](../src/api/products.api.ts) | Cliente para consultar produtos usados nas verificações E2E. |
 | [src/data](../src/data) | Factories para gerar dados de usuários e produtos. O e-mail do usuário e o nome do produto usam UUID. |
@@ -222,8 +225,6 @@ Fonte: [accessibility.spec.ts](../tests/e2e/accessibility.spec.ts).
 
 ### 8. Gestão, sessão e catálogo — 9 testes
 
-Fonte: [management-and-catalog.spec.ts](../tests/e2e/management-and-catalog.spec.ts).
-
 1. Excluir pela listagem administrativa um usuário criado para o teste e confirmar sua ausência na API.
 2. Excluir pela listagem administrativa um produto criado para o teste e confirmar sua ausência na API.
 3. Manter a sessão de um usuário normal ao atualizar a home.
@@ -235,6 +236,10 @@ Fonte: [management-and-catalog.spec.ts](../tests/e2e/management-and-catalog.spec
 9. Adicionar um produto próprio à lista de compras e limpar a lista.
 
 Os registros são criados durante o teste e removidos pelas fixtures; os testes não excluem registros de terceiros.
+
+- Cenários 1–2: [management.spec.ts](../tests/e2e/management.spec.ts).
+- Cenários 3–7: [session-and-access.spec.ts](../tests/e2e/session-and-access.spec.ts).
+- Cenários 8–9: [product-discovery-and-shopping-list.spec.ts](../tests/e2e/product-discovery-and-shopping-list.spec.ts).
 
 ### 9. Limpeza das fixtures — 2 testes Playwright
 
