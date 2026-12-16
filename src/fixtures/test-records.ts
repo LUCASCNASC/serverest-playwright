@@ -4,8 +4,8 @@ import { environment } from '../config/env.js';
 import { createProductData, type ProductData } from '../data/product.factory.js';
 import { createUserData, type UserData } from '../data/user.factory.js';
 
-export type CreatedProduct = { data: ProductData; id: string };
-export type CreatedUser = { data: UserData; id: string };
+type CreatedProduct = { data: ProductData; id: string };
+type CreatedUser = { data: UserData; id: string };
 
 type TestRecordFixtures = {
   apiContext: APIRequestContext;
