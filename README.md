@@ -1,5 +1,7 @@
 # ServeRest Playwright
 
+**Idiomas / Languages:** Português | [English](README.en.md)
+
 Este projeto automatiza testes de interface do ServeRest usando Playwright + TypeScript, com clientes de API para preparar e verificar dados.
 
 O objetivo principal é validar cenários reais como login, cadastro, navegação e acessibilidade, sem depender de usuários fixos ou dados manuais.
@@ -37,7 +39,7 @@ npm --version
 Na raiz do projeto, execute:
 
 ```powershell
-npm install
+npm ci
 npx playwright install chromium
 ```
 
@@ -215,6 +217,8 @@ O workflow em `.github/workflows/playwright.yml` executa qualidade, auditoria de
 
 As evidências podem conter dados exibidos pela aplicação, inclusive dados de outros usuários no ambiente compartilhado. Restrinja o acesso aos artefatos conforme a política do repositório e não use credenciais reais nos testes. Falhas esperadas aparecem separadamente no resumo e não representam defeitos corrigidos.
 
+Alguns cenários estão marcados como falhas esperadas (`test.fail()`) para documentar defeitos conhecidos no frontend externo. Isso não significa que esses defeitos foram corrigidos nem que todos os cenários passaram.
+
 ## Dicas de solução de problemas
 
 ### O site não está acessível
@@ -244,4 +248,4 @@ Verifique:
 
 ## Mais informações
 
-Consulte o guia detalhado em [docs/QA_GUIDE.md](docs/QA_GUIDE.md) para conhecer melhor a estrutura, os fixtures, Page Objects e a estratégia de acessibilidade.
+Consulte o guia detalhado em português em [docs/QA_GUIDE.md](docs/QA_GUIDE.md) para conhecer melhor a estrutura, as fixtures, os Page Objects e a estratégia de acessibilidade.
