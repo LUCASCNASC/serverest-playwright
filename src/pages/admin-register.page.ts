@@ -33,28 +33,18 @@ export class AdminRegisterPage {
   }
 
   /** Submits arbitrary values for positive and negative registration scenarios. */
-  async submit(name: string, email: string, password: string, administrator = false): Promise<void> {
+  async submit(name: string, email: string, password: string): Promise<void> {
     await this.nameInput.fill(name);
     await this.emailInput.fill(email);
     await this.passwordInput.fill(password);
-
-    if (administrator) {
-      await this.administratorCheckbox.check();
-    }
-
     await this.registerButton.click();
   }
 
   /** Submits arbitrary values through the keyboard instead of clicking the button. */
-  async submitWithEnter(name: string, email: string, password: string, administrator = false): Promise<void> {
+  async submitWithEnter(name: string, email: string, password: string): Promise<void> {
     await this.nameInput.fill(name);
     await this.emailInput.fill(email);
     await this.passwordInput.fill(password);
-
-    if (administrator) {
-      await this.administratorCheckbox.check();
-    }
-
     await this.passwordInput.press('Enter');
   }
 
