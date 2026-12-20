@@ -19,6 +19,7 @@ test.describe('Product registration access control', () => {
 
     await page.goto('/admin/cadastrarprodutos');
 
+    // Keep this as an expected failure until the external app enforces admin-only access.
     test.fail(true, 'The external frontend exposes the product registration page to normal users.');
     await expect.soft(page).not.toHaveURL(/\/admin\/cadastrarprodutos(?:$|[?#])/);
     await expect.soft(page.getByRole('heading', { name: 'Cadastro de Produtos' })).toHaveCount(0);

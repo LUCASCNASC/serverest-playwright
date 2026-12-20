@@ -22,6 +22,7 @@ test.describe('Administrator route access control', () => {
 
     await page.goto('/admin/cadastrarusuarios');
 
+    // Keep this as an expected failure until the external app enforces admin-only access.
     test.fail(true, 'The external frontend exposes the user registration page to normal users.');
     await expect.soft(page).not.toHaveURL(/\/admin\/cadastrarusuarios(?:$|[?#])/);
     await expect.soft(page.getByRole('heading', { name: 'Cadastro de usuários' })).toHaveCount(0);
@@ -38,6 +39,7 @@ test.describe('Administrator route access control', () => {
 
     await page.goto('/admin/listarusuarios');
 
+    // Keep this as an expected failure until the external app protects the users list.
     test.fail(true, 'The external frontend exposes the users list to normal users.');
     await expect.soft(page).not.toHaveURL(/\/admin\/listarusuarios(?:$|[?#])/);
     await expect.soft(page.getByRole('heading', { name: 'Lista dos usuários' })).toHaveCount(0);

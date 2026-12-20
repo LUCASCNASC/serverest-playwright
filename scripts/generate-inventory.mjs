@@ -25,6 +25,7 @@ export function renderInventory(source, template) {
       sections.push(current);
       detail = undefined;
       index += 2;
+    // Only the inventory's scenario section uses h3 headings as expandable details.
     } else if (current && current.heading === 'Cenários implementados'
       && token.type === 'heading_open' && token.tag === 'h3') {
       detail = { heading: tokens[index + 1].content, parts: [] };
@@ -56,6 +57,7 @@ export function renderInventory(source, template) {
     return `<section id="${id}"><h2>${md.utils.escapeHtml(heading)}</h2>${blocks.join('')}</section>`;
   }).join('\n');
 
+  // Fill the template's navigation/content placeholders and make wide tables scrollable on narrow screens.
   return template.replace(/\r\n/g, '\n').replace('<!-- INVENTORY_NAV -->', nav)
     .replace('<!-- INVENTORY_CONTENT -->', `<div class="intro">${render(intro)}</div>${content}`)
     .replaceAll('<table>', '<div class="table-wrap"><table>')

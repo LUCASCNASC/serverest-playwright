@@ -29,6 +29,7 @@ export const test = base.extend<UserFixtures>({
       await use(user);
     } finally {
       try {
+        // Delete only the user created by this fixture; the shared environment contains other users.
         if (userId) {
           await usersApi.delete(userId);
         }
@@ -45,6 +46,7 @@ export const test = base.extend<UserFixtures>({
     const cleanup = async (): Promise<void> => {
       for (const user of users) {
         const result = await usersApi.findByEmail(user.email);
+        // Refuse ambiguous or mismatched results rather than risk deleting another account.
         if (result.quantidade !== result.usuarios.length || result.usuarios.length > 1 ||
             result.usuarios.some((item) => item.email !== user.email || item.password !== user.password || !item._id)) {
           throw new Error(`Unexpected user lookup result for ${user.email}`);
@@ -56,6 +58,7 @@ export const test = base.extend<UserFixtures>({
     };
     try {
       await use((user) => {
+        // Tracking is restricted to factory-generated test identities to keep cleanup scoped.
         if (!/^test\.[0-9a-f-]{36}@example\.com$/i.test(user.email)) {
           throw new Error('Only uniquely generated test users may be tracked for cleanup');
         }
@@ -79,6 +82,7 @@ export const test = base.extend<UserFixtures>({
       const ids: string[] = [];
       for (const product of products) {
         const result = await productsApi.findByName(product.nome);
+        // Verify each match before collecting IDs so cleanup cannot target unrelated products.
         if (result.quantidade !== result.produtos.length ||
             result.produtos.some((item) => item.nome !== product.nome || item.descricao !== product.descricao || !item._id)) {
           throw new Error(`Unexpected product lookup result for ${product.nome}`);
@@ -86,6 +90,7 @@ export const test = base.extend<UserFixtures>({
         ids.push(...result.produtos.map((item) => item._id));
       }
       if (ids.length > 0) {
+        // Product deletion requires an admin token; use the test-owned admin fixture.
         const response = await apiContext.post('/login', {
           data: { email: user.email, password: user.password },
         });
@@ -103,6 +108,7 @@ export const test = base.extend<UserFixtures>({
     };
     try {
       await use((product) => {
+        // Only factory-generated product names may be registered for automatic deletion.
         if (!/Test Product [0-9a-f-]{36}$/i.test(product.nome)) {
           throw new Error('Only uniquely generated test products may be tracked for cleanup');
         }

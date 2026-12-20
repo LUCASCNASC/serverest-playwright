@@ -74,6 +74,7 @@ jobs:
       API_BASE_URL: ${{ vars.API_BASE_URL || 'https://serverest.dev' }}
     steps:
     - name: Require all prerequisite jobs
+      # The job uses always() above so this guard can report which prerequisite failed or was skipped.
       env:
         QUALITY_RESULT: ${{ needs.quality.result }}
         DEPENDENCIES_RESULT: ${{ needs.dependencies.result }}

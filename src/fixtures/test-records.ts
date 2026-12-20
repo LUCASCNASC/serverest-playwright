@@ -27,6 +27,7 @@ export const test = base.extend<TestRecordFixtures>({
   },
 
   product: async ({ apiContext, user, trackProduct }, use) => {
+    // Product creation is an admin-only API operation; `user` is configured as admin in its consuming specs.
     const data = trackProduct(createProductData());
     const login = await apiContext.post('/login', {
       data: { email: user.email, password: user.password },
@@ -50,6 +51,7 @@ export const test = base.extend<TestRecordFixtures>({
   },
 
   shopper: async ({ apiContext, trackUser }, use) => {
+    // Shopping-list scenarios need a normal account, not the admin used to create the product.
     const data = trackUser(createUserData('normal'));
     const response = await apiContext.post('/usuarios', { data });
     expect(response.status(), `User setup failed: ${await response.text()}`).toBe(201);

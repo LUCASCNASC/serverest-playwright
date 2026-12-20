@@ -24,6 +24,7 @@ async function expectOnlyKnownWcagViolations(page: Page, knownIds: string[]): Pr
   const violations = await getWcagViolations(page);
   const unexpected = violations.filter((violation) => !knownIds.includes(violation.id));
   expect(unexpected, JSON.stringify(unexpected, null, 2)).toEqual([]);
+  // Mark the test as an expected failure only after confirming no new violation was introduced.
   test.fail(true, 'The external frontend currently has known accessibility violations.');
   expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
 }
@@ -31,6 +32,7 @@ async function expectOnlyKnownWcagViolations(page: Page, knownIds: string[]): Pr
 async function getKeyboardReachableControls(page: Page, maxTabCount = 20): Promise<Set<string>> {
   const controls = new Set<string>();
 
+  // Bound tabbing so a focus loop or an unexpectedly large page cannot hang the test.
   for (let index = 0; index < maxTabCount; index += 1) {
     await page.keyboard.press('Tab');
     const activeElement = await page.evaluate(() => {

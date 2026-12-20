@@ -88,6 +88,7 @@ test.describe('Product registration', () => {
     const imageName = 'product.png';
 
     await registerPage.fill(product);
+    // This tiny valid PNG is enough for the UI flow; the test asserts the displayed filename, not image storage.
     await page.getByLabel('Imagem: *').setInputFiles({
       name: imageName,
       mimeType: 'image/png',
@@ -171,6 +172,7 @@ test.describe('Product registration', () => {
     await page.getByRole('textbox', { name: 'Nome: *' }).fill(product.nome);
     await page.getByRole('button', { name: 'Cadastrar', exact: true }).click();
 
+    // The external frontend currently clears other fields after validation; keep this expected failure explicit.
     test.fail(true, 'The external frontend drops the other field values when resubmitting after a validation error.');
     await new ProductsListPage(page).expectProductListed(product);
   });
@@ -226,6 +228,7 @@ test.describe('Product registration', () => {
 
     const submissions: Request[] = [];
     const productUrl = new URL('/produtos', environment.apiBaseUrl).href;
+    // Observe the API requests so the double-click scenario verifies the outcome, not just the UI navigation.
     page.on('request', (submission) => {
       if (submission.method() === 'POST' && submission.url() === productUrl) {
         submissions.push(submission);

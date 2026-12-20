@@ -9,6 +9,7 @@ let productName: string;
 test.use({ userRole: 'admin' });
 
 test('cleans up tracked registrations and rejects unsafe identifiers', async ({ playwright, user, trackUser, trackProduct }) => {
+  // These records are created deliberately so the fixture cleanup can be verified after this test.
   const registeredUser = trackUser(createUserData());
   const product = trackProduct(createProductData());
   email = registeredUser.email;
@@ -17,6 +18,7 @@ test('cleans up tracked registrations and rejects unsafe identifiers', async ({ 
   expect(() => trackUser({ ...registeredUser, email: 'someone@example.com' })).toThrow();
   expect(() => trackProduct({ ...product, nome: 'someone else' })).toThrow();
 
+  // Create the tracked records through the API; fixture teardown is responsible for deleting them.
   const api = await playwright.request.newContext({ baseURL: environment.apiBaseUrl });
   try {
     const userResponse = await api.post('/usuarios', { data: registeredUser });

@@ -16,6 +16,7 @@ function collectSpecs(suite, parents = []) {
   for (const spec of suite.specs ?? []) {
     for (const test of spec.tests ?? []) {
       let status;
+      // Playwright's "expected" state needs its expectedStatus to distinguish passes from known failures.
       if (test.status === 'expected' && test.expectedStatus === 'failed') {
         status = 'expectedFailure';
       } else if (test.status === 'expected' && test.expectedStatus === 'passed') {
