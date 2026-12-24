@@ -1,251 +1,260 @@
 # ServeRest Playwright
 
-**Idiomas / Languages:** Português | [English](README.en.md)
+**Languages / Idiomas:** English | [Português](README.pt-BR.md)
 
-Este projeto automatiza testes de interface do ServeRest usando Playwright + TypeScript, com clientes de API para preparar e verificar dados.
+This project automates UI tests for ServeRest using Playwright and TypeScript, with API clients to prepare and verify test data.
 
-O objetivo principal é validar cenários reais como login, cadastro, navegação e acessibilidade, sem depender de usuários fixos ou dados manuais.
+The goal is to validate real user flows such as login, registration, navigation, and accessibility without relying on fixed users or manually maintained data.
 
-## O que o projeto cobre
+## What the project covers
 
-- testes de login
-- testes de cadastro de usuário
-- testes de cadastro de usuários pela área administrativa, incluindo a confirmação do perfil na listagem
-- validação dos campos obrigatórios no cadastro de produtos
-- exclusão de registros próprios, persistência de sessão e logout
-- pesquisa e detalhes de produtos e lista de compras
-- acesso à home após autenticação
-- clientes de API para suporte aos testes E2E; a suíte independente de API ainda não foi implementada
-- testes de acessibilidade com Axe e navegação por teclado
-- relatórios e evidências de falha
+- login scenarios
+- user registration
+- user registration through the administrator area, including role verification in the users list
+- required-field validation for product registration
+- deletion of test-owned records, session persistence, and logout
+- product search and details, and the shopping list
+- access to the home page after authentication
+- API clients that support E2E tests; a standalone API test suite has not been implemented
+- accessibility checks with Axe and keyboard navigation
+- execution reports and failure evidence
 
-## Requisitos
+## Requirements
 
-- Node.js 22.20.0 (mesma versão usada na CI)
+- Node.js 22.20.0 (the version used in CI)
 - npm
-- navegador Chromium instalado pelo Playwright
-- acesso à internet para as URLs do frontend e da API
-- terminal PowerShell no Windows ou shell equivalente em Linux/macOS
+- Chromium installed through Playwright
+- internet access to the frontend and API URLs
+- PowerShell on Windows or an equivalent terminal on Linux/macOS
 
-Verifique as versões:
+Check the installed versions:
 
 ```powershell
 node --version
 npm --version
 ```
 
-## Instalação rápida
+## Quick setup
 
-Na raiz do projeto, execute:
+From the project root, run:
 
 ```powershell
 npm ci
 npx playwright install chromium
 ```
 
-## Configuração de ambiente
+## Environment configuration
 
-O projeto usa duas URLs principais:
+The project uses these default URLs:
 
 ```text
 WEB_BASE_URL=https://front.serverest.dev
 API_BASE_URL=https://serverest.dev
 ```
 
-Crie um arquivo `.env` na raiz do projeto com o conteúdo abaixo:
+Create a `.env` file in the project root with PowerShell:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Importante:
+On Linux/macOS:
 
-- o arquivo `.env` é local e não deve entrar no Git
-- ajuste as URLs no `.env` somente se for necessário usar outro ambiente
-- não salve credenciais reais, tokens ou dados sensíveis
-- o projeto lê esse arquivo automaticamente
+```sh
+cp .env.example .env
+```
 
-## Estrutura do projeto
+Notes:
+
+- `.env` is local and must not be committed to Git
+- change the URLs in `.env` only when using a different environment
+- do not store real credentials, tokens, or sensitive data in the file
+- the project loads this file automatically
+
+## Project structure
 
 ```text
 serverest-playwright/
-├── .github/workflows/         # CI do projeto
-├── docs/                      # documentação de apoio
-├── scripts/                   # utilitários de relatórios e suporte
+├── .github/workflows/         # CI workflow
+├── docs/                      # supporting documentation
+├── scripts/                   # report and support utilities
 ├── src/
-│   ├── api/                   # clientes de API usados nos testes
-│   ├── config/                # configuração de ambiente
-│   ├── data/                  # factories e dados dinâmicos
-│   ├── fixtures/              # fixtures compartilhadas do Playwright
-│   └── pages/                 # Page Objects da interface
+│   ├── api/                   # API clients used by tests
+│   ├── config/                # environment configuration
+│   ├── data/                  # factories and dynamic test data
+│   ├── fixtures/              # shared Playwright fixtures
+│   └── pages/                 # UI Page Objects
 ├── tests/
-│   ├── api/                   # reservado para futuros testes de API
-│   ├── e2e/                   # testes de interface organizados por fluxo
-│   └── fixtures/              # testes de limpeza das fixtures compartilhadas
-├── .env.example               # modelo de configuração local
-├── eslint.config.js           # configuração do ESLint
-├── playwright.config.ts       # configuração do Playwright
-├── package.json               # scripts e dependências
-├── tsconfig.json              # configuração do TypeScript
-├── playwright-report/         # relatório HTML gerado
-├── test-results/              # evidências de falha e artefatos
-└── README.md                  # documentação principal
+│   ├── api/                   # reserved for future API tests
+│   ├── e2e/                   # UI tests organized by flow
+│   └── fixtures/              # tests for shared fixture cleanup
+├── .env.example               # local configuration template
+├── eslint.config.js           # ESLint configuration
+├── playwright.config.ts       # Playwright configuration
+├── package.json               # scripts and dependencies
+├── tsconfig.json              # TypeScript configuration
+├── playwright-report/         # generated HTML report
+├── test-results/              # failure evidence and artifacts
+├── README.md                  # main documentation (English)
+└── README.pt-BR.md            # Portuguese documentation
 ```
 
-## Como o projeto evita dados frágeis
+## How the project avoids fragile test data
 
-Os testes não usam usuários fixos gravados no sistema.
+Tests do not rely on fixed users stored in the application.
 
-A fixture `user` cria um usuário novo antes do teste, com papel de `normal` ou `admin`, e remove esse usuário pelo ID ao final. As fixtures `trackUser` e `trackProduct` rastreiam somente dados de teste gerados para removê-los após o cenário; os testes de gestão e catálogo reutilizam os registros preparados em `src/fixtures/test-records.ts`.
+When a test uses the `user` fixture, it creates a new user with either the `normal` or `admin` role and attempts to delete that user by ID afterward. The `trackUser` and `trackProduct` fixtures track generated test data and attempt to remove matching records after the scenario. Management and catalog tests reuse records prepared in `src/fixtures/test-records.ts`.
 
-O ambiente externo apaga os dados à noite, inclusive usuários. A limpeza de cada teste evita dependência do reset noturno; esse reset é apenas uma proteção adicional para registros que não puderam ser removidos, por exemplo após interrupção abrupta.
+The external environment deletes data every night, including users. Per-test cleanup avoids relying on the nightly reset; the reset is only a fallback for records that could not be removed, for example after an abrupt interruption.
 
-Os testes que verificam diretamente o ciclo de vida das fixtures ficam em `tests/fixtures`; a implementação compartilhada fica em `src/fixtures`.
+Tests that verify fixture lifecycle and cleanup are in `tests/fixtures`; shared fixture implementations are in `src/fixtures`.
 
-Essa estratégia deixa os testes:
+This strategy helps keep tests:
 
-- independentes da ordem de execução
-- mais estáveis
-- menos propensos a falhar por resets de dados
+- independent of execution order
+- more stable
+- less likely to fail because of environment resets
 
-## Comandos principais
+## Main commands
 
-### Executar tudo
+### Run all tests
 
 ```powershell
 npm test
 ```
 
-### Executar testes E2E
+### Run E2E tests
 
 ```powershell
 npm run test:e2e
 ```
 
-### Executar testes de login
+### Run login tests
 
 ```powershell
 npm run test:login
 ```
 
-### Executar testes de cadastro de usuários
+### Run user registration tests
 
 ```powershell
 npm run test:register:user
 ```
 
-### Validar campos obrigatórios no cadastro de produtos
+### Validate required product fields
 
 ```powershell
 npm run test:register:product
 ```
 
-### Executar testes de acessibilidade
+### Run accessibility tests
 
 ```powershell
 npm run test:a11y
 ```
 
-### Testar scripts de suporte
+### Test support scripts
 
 ```powershell
 npm run test:scripts
 ```
 
-Ainda não há testes independentes em `tests/api`.
+There are currently no standalone API tests in `tests/api`.
 
-### Atualizar o inventário HTML
+### Update the HTML inventory
 
-Edite `docs/INVENTARIO_CENARIOS.md`, depois execute `npm run inventory`. Use `npm run inventory:check` para verificar a sincronização.
+Edit `docs/INVENTARIO_CENARIOS.md`, then run `npm run inventory`. Use `npm run inventory:check` to verify that the generated HTML is in sync.
 
-### Rodar com navegador visível
+### Run with a visible browser
 
 ```powershell
 npm run test:headed
 ```
 
-### Abrir a interface do Playwright
+### Open the Playwright UI
 
 ```powershell
 npm run test:ui
 ```
 
-### Rodar somente no Chromium
+### Run only on Chromium
 
 ```powershell
 npm run test:chromium
 ```
 
-### Validar TypeScript
+### Type-check TypeScript
 
 ```powershell
 npm run typecheck
 ```
 
-### Validar lint
+### Run lint
 
 ```powershell
 npm run lint
 ```
 
-### Auditoria de vulnerabilidades
+### Audit dependencies
 
 ```powershell
 npm run audit
 ```
 
-### Abrir relatório HTML
+### Open the HTML report
 
 ```powershell
 npm run report
 ```
 
-## Relatórios e evidências
+## Reports and evidence
 
-Ao rodar os testes, o projeto gera:
+Test runs generate:
 
-- relatório HTML em `playwright-report/`
-- evidências em `test-results/`
-- screenshots de falhas
-- traces e contextos de erro
+- an HTML report in `playwright-report/`
+- evidence in `test-results/`
+- screenshots for failures
+- traces and error context, when collected
 
-Esses artefatos ajudam a entender o que falhou antes de alterar o código dos testes.
+These artifacts can help investigate failures before changing test code.
 
-## CI e qualidade
+## CI and quality
 
-O workflow em `.github/workflows/playwright.yml` executa qualidade, auditoria de dependências e health check em jobs separados. O job `test` exige o sucesso dos três, executa o Playwright com um worker e publica os relatórios por sete dias.
+The workflow in `.github/workflows/playwright.yml` runs code quality checks, a dependency audit, and service health checks in separate jobs. The `test` job requires all three to succeed, runs Playwright with one worker, and publishes reports for seven days.
 
-As evidências podem conter dados exibidos pela aplicação, inclusive dados de outros usuários no ambiente compartilhado. Restrinja o acesso aos artefatos conforme a política do repositório e não use credenciais reais nos testes. Falhas esperadas aparecem separadamente no resumo e não representam defeitos corrigidos.
+CI retries failed tests once for diagnostics, but fails the run if a test passes only on retry.
 
-Alguns cenários estão marcados como falhas esperadas (`test.fail()`) para documentar defeitos conhecidos no frontend externo. Isso não significa que esses defeitos foram corrigidos nem que todos os cenários passaram.
+Evidence may contain data displayed by the application, including other users' data in the shared environment. Restrict access to artifacts according to repository policy and do not use real credentials in tests. Expected failures are reported separately and do not mean the underlying defects have been fixed.
 
-## Dicas de solução de problemas
+Some scenarios use `test.fail()` to document known defects in the external frontend. These are expected failures, not proof that the defects were fixed or that every scenario passed.
 
-### O site não está acessível
+## Troubleshooting
 
-Verifique as URLs manualmente:
+### The site is unavailable
+
+Check the URLs manually:
 
 ```powershell
 Invoke-WebRequest https://front.serverest.dev/login
 Invoke-WebRequest https://serverest.dev/usuarios
 ```
 
-### O navegador não foi instalado
+### The browser is not installed
 
 ```powershell
 npx playwright install chromium
 ```
 
-### Um teste falha de forma instável
+### A test is flaky
 
-Verifique:
+Check:
 
-- o relatório HTML
-- o screenshot em `test-results/`
-- o erro contextual
-- a disponibilidade da API externa
-- a criação do usuário dinâmico
+- the HTML report
+- the screenshot in `test-results/`
+- the error context
+- the external API availability
+- dynamic user creation
 
-## Mais informações
+## More information
 
-Consulte o guia detalhado em português em [docs/QA_GUIDE.md](docs/QA_GUIDE.md) para conhecer melhor a estrutura, as fixtures, os Page Objects e a estratégia de acessibilidade.
+The detailed [QA guide](docs/QA_GUIDE.md) and [scenario inventory](docs/INVENTARIO_CENARIOS.md) are currently available in Portuguese.
