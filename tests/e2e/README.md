@@ -1,6 +1,6 @@
-# E2E tests
-
 # E2E Tests
+
+**Languages / Idiomas:** English | [Português](README.pt-BR.md)
 
 Organize browser scenarios by feature and flow, using filenames such as `register-user.spec.ts`, `register-user-admin.spec.ts`, and `register-user-access.spec.ts`. Use Page Objects from `src/pages` and create test data dynamically through the API instead of relying on persistent users.
 
