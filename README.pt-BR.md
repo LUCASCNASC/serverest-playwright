@@ -33,7 +33,7 @@ Verifique as versões:
 node --version
 npm --version
 ```
-
+ 
 ## Instalação rápida
 
 Na raiz do projeto, execute:

@@ -258,3 +258,4 @@ Check:
 ## More information
 
 The detailed [QA guide](docs/QA_GUIDE.md) and [scenario inventory](docs/INVENTARIO_CENARIOS.md) are currently available in Portuguese.
+ 
